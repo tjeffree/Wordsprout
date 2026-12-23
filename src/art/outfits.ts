@@ -5,143 +5,31 @@
 
 import { PETALS } from './palette';
 import type { BeeMood } from './characters';
+import { TAU, FLOWER_CENTRE, LEAF_COL, lin, rad, starPath, twinkle, flower, leaf, rim, type C, type Col } from './shapes';
+import { bunnyEars, propellerCap, strawberryHat, frogHat, iceCreamHat, teapotHat, nestHat, unicorn } from './spring-hats';
+import {
+  lollipop, starShades, headphones, wateringCan, balloonBunch, balloonKnot, ukulele, butterflyWings, rocketPack, rocketStraps,
+} from './spring-extras';
 
 export type HatId =
   | 'none' | 'flowercrown' | 'party' | 'sunhat' | 'graduation' | 'tophat' | 'wizard' | 'crown'
-  | 'bobble' | 'cracker' | 'elf' | 'toadstool' | 'pirate' | 'antlers' | 'astronaut';
+  | 'bobble' | 'cracker' | 'elf' | 'toadstool' | 'pirate' | 'antlers' | 'astronaut'
+  | 'bunny' | 'propeller' | 'strawberry' | 'frog' | 'icecream' | 'teapot' | 'nest' | 'unicorn';
 export type ExtraId =
   | 'none' | 'bowtie' | 'heartglasses' | 'scarf' | 'specs' | 'cape' | 'lei'
-  | 'moustache' | 'bells' | 'goggles' | 'backpack' | 'medal' | 'wand';
+  | 'moustache' | 'bells' | 'goggles' | 'backpack' | 'medal' | 'wand'
+  | 'lollipop' | 'starshades' | 'headphones' | 'wateringcan' | 'balloons' | 'ukulele' | 'butterflywings' | 'rocketpack';
 
 export const HATS: readonly HatId[] = [
   'none', 'flowercrown', 'party', 'sunhat', 'graduation', 'tophat', 'wizard', 'crown',
   'bobble', 'cracker', 'elf', 'antlers', 'toadstool', 'pirate', 'astronaut',
+  'bunny', 'propeller', 'strawberry', 'frog', 'icecream', 'teapot', 'nest', 'unicorn',
 ];
 export const EXTRAS: readonly ExtraId[] = [
   'none', 'bowtie', 'heartglasses', 'scarf', 'specs', 'cape', 'lei',
   'bells', 'moustache', 'goggles', 'medal', 'backpack', 'wand',
+  'lollipop', 'starshades', 'headphones', 'wateringcan', 'balloons', 'ukulele', 'butterflywings', 'rocketpack',
 ];
-
-type C = CanvasRenderingContext2D;
-const TAU = Math.PI * 2;
-
-/* ------------------------------------------------------------------ */
-/* Cached unit-space gradients                                         */
-/* ------------------------------------------------------------------ */
-
-type Stops = readonly (readonly [number, string])[];
-const grads = new Map<string, CanvasGradient>();
-function lin(ctx: C, key: string, x0: number, y0: number, x1: number, y1: number, stops: Stops): CanvasGradient {
-  let g = grads.get(key);
-  if (!g) {
-    g = ctx.createLinearGradient(x0, y0, x1, y1);
-    for (const [o, c] of stops) g.addColorStop(o, c);
-    grads.set(key, g);
-  }
-  return g;
-}
-function rad(ctx: C, key: string, x0: number, y0: number, r0: number, x1: number, y1: number, r1: number, stops: Stops): CanvasGradient {
-  let g = grads.get(key);
-  if (!g) {
-    g = ctx.createRadialGradient(x0, y0, r0, x1, y1, r1);
-    for (const [o, c] of stops) g.addColorStop(o, c);
-    grads.set(key, g);
-  }
-  return g;
-}
-
-/* ------------------------------------------------------------------ */
-/* Small shared shapes                                                 */
-/* ------------------------------------------------------------------ */
-
-function starPath(ctx: C, x: number, y: number, r: number, rot: number, inner = 0.45): void {
-  ctx.moveTo(x + Math.cos(rot - Math.PI / 2) * r, y + Math.sin(rot - Math.PI / 2) * r);
-  for (let i = 1; i < 10; i++) {
-    const a = rot - Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 ? r * inner : r;
-    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  }
-  ctx.closePath();
-}
-
-/** A four-point twinkle (like drawSparkle), with a white heart. */
-function twinkle(ctx: C, x: number, y: number, r: number, color: string, alpha: number): void {
-  if (r <= 0.001 || alpha <= 0.01) return;
-  ctx.save();
-  ctx.globalAlpha *= alpha;
-  const k = r * 0.2;
-  ctx.beginPath();
-  ctx.moveTo(x, y - r);
-  ctx.quadraticCurveTo(x + k, y - k, x + r, y);
-  ctx.quadraticCurveTo(x + k, y + k, x, y + r);
-  ctx.quadraticCurveTo(x - k, y + k, x - r, y);
-  ctx.quadraticCurveTo(x - k, y - k, x, y - r);
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.arc(x, y, r * 0.22, 0, TAU);
-  ctx.fill();
-  ctx.restore();
-}
-
-interface Col { readonly fill: string; readonly stroke: string }
-const FLOWER_CENTRE = '#ffd45c';
-const FLOWER_CENTRE_STROKE = '#c99a22';
-
-/**
- * A little flower: petals as one path, stroked thick then filled so only the
- * silhouette is outlined (cheap and clean at small sizes).
- */
-function flower(ctx: C, x: number, y: number, s: number, rot: number, col: Col, petals: number, lw: number, centre = FLOWER_CENTRE): void {
-  ctx.beginPath();
-  for (let i = 0; i < petals; i++) {
-    const a = rot + (i / petals) * TAU;
-    const px = x + Math.cos(a) * s * 0.55;
-    const py = y + Math.sin(a) * s * 0.55;
-    ctx.moveTo(px + Math.cos(a) * s * 0.48, py + Math.sin(a) * s * 0.48);
-    ctx.ellipse(px, py, s * 0.48, s * (petals > 5 ? 0.26 : 0.36), a, 0, TAU);
-  }
-  ctx.strokeStyle = col.stroke;
-  ctx.lineWidth = lw * 1.6;
-  ctx.stroke();
-  ctx.fillStyle = col.fill;
-  ctx.fill();
-  ctx.fillStyle = centre;
-  ctx.strokeStyle = FLOWER_CENTRE_STROKE;
-  ctx.lineWidth = lw * 0.6;
-  ctx.beginPath();
-  ctx.arc(x, y, s * 0.3, 0, TAU);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.8)';
-  ctx.beginPath();
-  ctx.arc(x - s * 0.09, y - s * 0.1, s * 0.09, 0, TAU);
-  ctx.fill();
-}
-
-const LEAF_COL = { fill: '#86cf63', stroke: '#4a8a37' };
-function leaf(ctx: C, x: number, y: number, len: number, rot: number, lw: number): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rot);
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(len * 0.5, -len * 0.42, len, 0);
-  ctx.quadraticCurveTo(len * 0.5, len * 0.42, 0, 0);
-  ctx.fillStyle = LEAF_COL.fill;
-  ctx.strokeStyle = LEAF_COL.stroke;
-  ctx.lineWidth = lw * 0.9;
-  ctx.fill();
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-  ctx.lineWidth = lw * 0.6;
-  ctx.beginPath();
-  ctx.moveTo(len * 0.15, 0);
-  ctx.lineTo(len * 0.75, 0);
-  ctx.stroke();
-  ctx.restore();
-}
 
 /* ------------------------------------------------------------------ */
 /* Hats                                                                */
@@ -162,6 +50,14 @@ const SEAT: Record<Exclude<HatId, 'none'>, { x: number; y: number; r: number }> 
   toadstool: { x: 0.36, y: -0.8, r: 0.18 },
   pirate: { x: 0.36, y: -0.82, r: 0.16 },
   antlers: { x: 0.38, y: -0.84, r: 0.12 },
+  bunny: { x: 0.36, y: -0.84, r: 0.2 },
+  propeller: { x: 0.35, y: -0.78, r: 0.2 },
+  strawberry: { x: 0.36, y: -0.78, r: 0.2 },
+  frog: { x: 0.36, y: -0.76, r: 0.18 },
+  icecream: { x: 0.36, y: -0.8, r: 0.2 },
+  teapot: { x: 0.34, y: -0.86, r: 0.16 },
+  nest: { x: 0.36, y: -0.84, r: 0.18 },
+  unicorn: { x: 0.38, y: -0.84, r: 0.2 },
   // the space helmet is drawn straight in Bumble's own space
   astronaut: { x: 0, y: 0, r: 0 },
 };
@@ -192,6 +88,22 @@ export function hatAntennaTips(hat: HatId): readonly [readonly [number, number],
     case 'pirate':
       // well clear of the gold bobbles on the hat's points
       return [[-0.58, -0.98], [1.32, -0.76]];
+    case 'bunny':
+      // well below the floppy ear
+      return [[-0.5, -1.0], [1.24, -0.72]];
+    case 'teapot':
+      // clear of the handle and the spout
+      return [[-0.62, -0.98], [1.26, -0.62]];
+    case 'propeller':
+    case 'frog':
+    case 'icecream':
+    case 'strawberry':
+      return [[-0.46, -1.02], [1.22, -0.78]];
+    case 'nest':
+      return [[-0.6, -0.96], [1.28, -0.68]];
+    case 'unicorn':
+      // the back one stands up behind the mane
+      return [[0.02, -1.5], [1.18, -0.92]];
     case 'astronaut':
       // inside the glass, even when perked up and wobbling
       return [[0.15, -1.3], [0.62, -1.22]];
@@ -223,6 +135,14 @@ export function drawHat(ctx: C, hat: HatId, t: number, lw: number): void {
     case 'pirate': pirateHat(ctx, t, lw); break;
     case 'antlers': antlers(ctx, t, lw); break;
     case 'astronaut': spaceHelmet(ctx, t, lw); break;
+    case 'bunny': bunnyEars(ctx, t, lw); break;
+    case 'propeller': propellerCap(ctx, t, lw); break;
+    case 'strawberry': strawberryHat(ctx, t, lw); break;
+    case 'frog': frogHat(ctx, t, lw); break;
+    case 'icecream': iceCreamHat(ctx, t, lw); break;
+    case 'teapot': teapotHat(ctx, t, lw); break;
+    case 'nest': nestHat(ctx, t, lw); break;
+    case 'unicorn': unicorn(ctx, t, lw); break;
   }
   ctx.restore();
 }
@@ -1496,14 +1416,14 @@ function spaceHelmet(ctx: C, t: number, lw: number): void {
 /* Extras                                                              */
 /* ------------------------------------------------------------------ */
 
-/** Point on Bumble's body rim (scaled by k) at angle a. */
-const rim = (a: number, k: number) => [Math.cos(a) * k, Math.sin(a) * 0.92 * k] as const;
-
-/** Drawn first, behind the wings and body: cape, scarf tails. */
-export function drawExtraBack(ctx: C, extra: ExtraId, t: number, lw: number): void {
+/** Drawn first, behind the wings and body: cape, scarf tails, packs, balloons and butterfly wings. */
+export function drawExtraBack(ctx: C, extra: ExtraId, t: number, lw: number, mood: BeeMood = 'idle'): void {
   if (extra === 'cape') cape(ctx, t, lw);
   else if (extra === 'scarf') scarfTails(ctx, t, lw);
   else if (extra === 'backpack') backpack(ctx, t, lw);
+  else if (extra === 'balloons') balloonBunch(ctx, t, lw);
+  else if (extra === 'butterflywings') butterflyWings(ctx, t, lw, mood);
+  else if (extra === 'rocketpack') rocketPack(ctx, t, lw, mood);
 }
 
 /** Drawn after the face: glasses, bow tie, lei, scarf band. */
@@ -1523,6 +1443,13 @@ export function drawExtraFront(ctx: C, extra: ExtraId, t: number, lw: number, mo
     case 'backpack': backpackStraps(ctx, lw); break;
     case 'medal': medal(ctx, t, lw, mood); break;
     case 'wand': wand(ctx, t, lw, mood); break;
+    case 'lollipop': lollipop(ctx, t, lw, mood); break;
+    case 'starshades': starShades(ctx, t, lw); break;
+    case 'headphones': headphones(ctx, t, lw, mood); break;
+    case 'wateringcan': wateringCan(ctx, t, lw, mood); break;
+    case 'balloons': balloonKnot(ctx, lw); break;
+    case 'ukulele': ukulele(ctx, t, lw, mood); break;
+    case 'rocketpack': rocketStraps(ctx, lw); break;
     default: break;
   }
 }

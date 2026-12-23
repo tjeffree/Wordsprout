@@ -1,4 +1,4 @@
-// Bumble's Wardrobe: hats, extras and puff styles that unlock as a gardener plays.
+// Bumble's Wardrobe: hats, extras, puff styles and little friends that unlock as a gardener plays.
 // Every item unlocks by growing enough flowers, so simply playing (any game, the
 // Spelling Bee included) always gets there. Many can also unlock sooner through
 // another goal: a level, personal bests, a streak, spelling words, rare flowers or
@@ -8,8 +8,9 @@ import { FLOWER_RARITY, FLOWER_KINDS, type FlowerKind } from '../art/flowers';
 import type { Stats } from './stats';
 import type { HatId, ExtraId } from '../art/outfits';
 import type { PuffStyle } from '../art/characters';
+import type { FriendId } from '../art/friends';
 
-export type Slot = 'hat' | 'extra' | 'puff';
+export type Slot = 'hat' | 'extra' | 'puff' | 'friend';
 
 /** What a gardener has done so far (all only ever go up). */
 export interface Progress {
@@ -29,6 +30,9 @@ export interface Progress {
   letters: number;
   days: number;
   bestRun: number;
+  games: number;
+  /** Rare, Legendary and Mythic flowers grown. */
+  rare: number;
 }
 
 export interface Goal { stat: Exclude<keyof Progress, 'flowers'>; n: number }
@@ -47,6 +51,7 @@ export interface Item {
 const hat = (id: HatId, name: string, emoji: string, flowers: number, alt?: Goal): Item => ({ id, slot: 'hat', name, emoji, flowers, alt });
 const extra = (id: ExtraId, name: string, emoji: string, flowers: number, alt?: Goal): Item => ({ id, slot: 'extra', name, emoji, flowers, alt });
 const puff = (id: PuffStyle, name: string, emoji: string, flowers: number, alt?: Goal): Item => ({ id, slot: 'puff', name, emoji, flowers, alt });
+const friend = (id: FriendId, name: string, emoji: string, flowers: number, alt?: Goal): Item => ({ id, slot: 'friend', name, emoji, flowers, alt });
 
 export const ITEMS: readonly Item[] = [
   hat('none', 'No hat', '🐝', 0),
@@ -75,33 +80,73 @@ export const ITEMS: readonly Item[] = [
 
   // The winter term's treasures, for gardeners who have everything above.
   // Their other goals lean on the Spelling Bee and the stats, which start counting afresh.
+  // Flower counts in these goals are fixed numbers: if they followed the size of the
+  // collection, adding new flowers would lock treasures that had already been won.
   hat('bobble', 'Bobble hat', '❄️', 1100, { stat: 'bees', n: 3 }),
   hat('cracker', 'Cracker crown', '🎊', 1250, { stat: 'firstTime', n: 25 }),
   hat('elf', 'Elf hat', '🧝', 1400, { stat: 'days', n: 10 }),
   hat('antlers', 'Reindeer antlers', '🦌', 1600, { stat: 'golden', n: 10 }),
   hat('toadstool', 'Toadstool cap', '🍄', 1900, { stat: 'kinds', n: 30 }),
   hat('pirate', 'Pirate hat', '🦜', 2200, { stat: 'firstTime', n: 100 }),
-  hat('astronaut', 'Space helmet', '🚀', 2600, { stat: 'mythic', n: tierCount(4) }),
+  hat('astronaut', 'Space helmet', '🚀', 2600, { stat: 'mythic', n: 3 }),
 
   extra('bells', 'Jingle bells', '🔔', 1150, { stat: 'firstTime', n: 10 }),
   extra('moustache', 'Twirly moustache', '🥸', 1300, { stat: 'perfect', n: 300 }),
   extra('goggles', 'Pilot goggles', '🥽', 1500, { stat: 'bestRun', n: 5 }),
   extra('medal', 'Gold medal', '🏅', 1750, { stat: 'firstTime', n: 50 }),
   extra('backpack', 'Adventure backpack', '🎒', 2000, { stat: 'letters', n: 10000 }),
-  extra('wand', 'Magic wand', '🪄', 2400, { stat: 'kinds', n: FLOWER_KINDS.length }),
+  extra('wand', 'Magic wand', '🪄', 2400, { stat: 'kinds', n: 37 }),
 
   puff('snowflake', 'Snowflake', '❄️', 1050, { stat: 'bees', n: 1 }),
   puff('bauble', 'Christmas bauble', '🎄', 1200, { stat: 'firstTime', n: 20 }),
   puff('present', 'Gift box', '🎁', 1350, { stat: 'days', n: 7 }),
   puff('star', 'Wishing star', '⭐', 1700, { stat: 'golden', n: 15 }),
   puff('slime', 'Jelly slime', '🟢', 2000, { stat: 'perfect', n: 500 }),
-  puff('ghost', 'Friendly ghost', '👻', 2300, { stat: 'legendary', n: tierCount(3) }),
+  puff('ghost', 'Friendly ghost', '👻', 2300, { stat: 'legendary', n: 7 }),
+
+  // The spring set, for gardeners with a wardrobe full of winter treasures.
+  hat('bunny', 'Bunny ears', '🐰', 2750, { stat: 'bees', n: 6 }),
+  hat('propeller', 'Propeller cap', '🚁', 2900, { stat: 'days', n: 20 }),
+  hat('strawberry', 'Strawberry hat', '🍓', 3050, { stat: 'kinds', n: 40 }),
+  hat('frog', 'Froggy hat', '🐸', 3250, { stat: 'firstTime', n: 150 }),
+  hat('icecream', 'Ice cream hat', '🍦', 3450, { stat: 'golden', n: 25 }),
+  hat('teapot', 'Teapot hat', '🫖', 3700, { stat: 'bestRun', n: 7 }),
+  hat('nest', 'Bird’s nest', '🪺', 3950, { stat: 'rare', n: 200 }),
+  hat('unicorn', 'Unicorn horn', '🦄', 4500, { stat: 'mythic', n: 4 }),
+
+  extra('lollipop', 'Swirly lollipop', '🍭', 2700, { stat: 'firstTime', n: 75 }),
+  extra('starshades', 'Star sunglasses', '🤩', 2850, { stat: 'perfect', n: 750 }),
+  extra('headphones', 'Headphones', '🎧', 3000, { stat: 'games', n: 75 }),
+  extra('wateringcan', 'Watering can', '💧', 3200, { stat: 'rare', n: 100 }),
+  extra('balloons', 'Bunch of balloons', '🎈', 3400, { stat: 'days', n: 25 }),
+  extra('ukulele', 'Ukulele', '🎶', 3600, { stat: 'bees', n: 10 }),
+  extra('butterflywings', 'Butterfly wings', '🦋', 3900, { stat: 'kinds', n: 45 }),
+  extra('rocketpack', 'Rocket pack', '🚀', 4300, { stat: 'letters', n: 25000 }),
+
+  puff('egg', 'Surprise egg', '🐣', 2650, { stat: 'bees', n: 5 }),
+  puff('doughnut', 'Doughnut', '🍩', 2800, { stat: 'games', n: 50 }),
+  puff('lantern', 'Paper lantern', '🏮', 2950, { stat: 'golden', n: 20 }),
+  puff('jellyfish', 'Jellyfish', '🪼', 3150, { stat: 'perfect', n: 1000 }),
+  puff('hotair', 'Hot-air balloon', '🧸', 3350, { stat: 'days', n: 30 }),
+  puff('moon', 'Sleepy moon', '🌙', 3600, { stat: 'firstTime', n: 200 }),
+  puff('planet', 'Little planet', '🪐', 4000, { stat: 'legendary', n: 10 }),
+
+  // Little friends who fly along behind Bumble. The first ones come early, so everyone gets one.
+  friend('none', 'Just Bumble', '🐝', 0),
+  friend('ladybird', 'Ladybird', '🐞', 150, { stat: 'pbs', n: 2 }),
+  friend('babybee', 'Baby bee', '🍼', 400, { stat: 'spelled', n: 40 }),
+  friend('snail', 'Cloud snail', '🐌', 750, { stat: 'games', n: 25 }),
+  friend('robin', 'Robin', '🐦', 1200, { stat: 'days', n: 12 }),
+  friend('hedgehog', 'Hedgehog', '🦔', 1800, { stat: 'rare', n: 60 }),
+  friend('firefly', 'Firefly', '🌟', 2500, { stat: 'golden', n: 12 }),
+  friend('kitten', 'Butterfly kitten', '🐱', 3300, { stat: 'firstTime', n: 120 }),
+  friend('dragon', 'Baby dragon', '🐲', 4200, { stat: 'kinds', n: 49 }),
 ];
 
 /** How many kinds of flower a rarity tier has. */
 function tierCount(tier: number): number { return FLOWER_KINDS.filter((k) => FLOWER_RARITY[k] === tier).length; }
 
-export const DEFAULT_OUTFIT = { hat: 'none' as HatId, extra: 'none' as ExtraId, puff: 'dandelion' as PuffStyle };
+export const DEFAULT_OUTFIT = { hat: 'none' as HatId, extra: 'none' as ExtraId, puff: 'dandelion' as PuffStyle, friend: 'none' as FriendId };
 
 export function itemsFor(slot: Slot): Item[] { return ITEMS.filter((i) => i.slot === slot); }
 
@@ -137,6 +182,8 @@ export function progressOf(p: ProgressSource): Progress {
     letters: p.stats?.letters ?? 0,
     days: p.stats?.days ?? 0,
     bestRun: p.stats?.bestRun ?? 0,
+    games: p.stats?.games ?? 0,
+    rare: p.stats?.rare ?? 0,
   };
 }
 
@@ -148,7 +195,7 @@ export function unlockedIds(pr: Progress): Set<string> {
   return new Set(ITEMS.filter((i) => isUnlocked(i, pr)).map(key));
 }
 
-/** A stable id across slots (both slots have a 'none'). */
+/** A stable id across slots (several slots have a 'none'). */
 export function key(i: Item): string { return `${i.slot}:${i.id}`; }
 
 export function goalText(g: Goal): string {
@@ -167,6 +214,8 @@ export function goalText(g: Goal): string {
     case 'letters': return `type ${g.n.toLocaleString('en-GB')} letters`;
     case 'days': return `play on ${g.n} different days`;
     case 'bestRun': return `play ${g.n} days in a row`;
+    case 'games': return `play ${g.n} games`;
+    case 'rare': return `grow ${g.n} rare flowers`;
   }
 }
 

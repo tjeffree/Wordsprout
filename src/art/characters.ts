@@ -1,6 +1,11 @@
 // Procedural characters: Bumble the bee, dandelion puffs, seeds, butterflies, sparkles.
 // Pure Canvas 2D. Static parts are cached to offscreen canvases (rendered at 2x).
 import { INK, CREAM, PETALS, rng, clamp01, lerp, type PetalColor } from './palette';
+import { drawCuteFace, mixHex, rgba, type Ctx, type Duo } from './puff-face';
+import {
+  renderEgg, renderChick, renderDoughnut, renderLantern, renderLanternGlow, renderJelly, renderHotAir, renderMoon, renderRing, renderPlanet,
+  EGGS, EGG_CRACK, DOUGHNUTS, LANTERNS, JELLIES, HOT_AIRS, HOT_MOUTH, MOON_POM, WORLDS, RING_TILT,
+} from './spring-puffs';
 import { drawHat, drawExtraBack, drawExtraFront, hatAntennaTips, type HatId, type ExtraId } from './outfits';
 
 export type BeeMood = 'idle' | 'happy' | 'cheer' | 'oops' | 'sleepy';
@@ -19,7 +24,6 @@ export interface BeeOpts {
 }
 
 type Cvs = HTMLCanvasElement | OffscreenCanvas;
-type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 function makeCanvas(w: number, h: number): { c: Cvs; g: Ctx } {
   let c: Cvs;
@@ -75,7 +79,7 @@ export function drawBee(ctx: CanvasRenderingContext2D, o: BeeOpts): void {
 
   // ---- outfit pieces that go behind everything (cape, scarf tails)
   if (extra !== 'none') {
-    drawExtraBack(ctx, extra, t, lw);
+    drawExtraBack(ctx, extra, t, lw, mood);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
   }
@@ -440,10 +444,12 @@ function drawBeeFace(ctx: CanvasRenderingContext2D, mood: BeeMood, blink: number
 
 export type PuffStyle =
   | 'dandelion' | 'sparkle' | 'bubble' | 'balloon' | 'cloud' | 'rainbow'
-  | 'snowflake' | 'bauble' | 'star' | 'slime' | 'ghost' | 'present';
+  | 'snowflake' | 'bauble' | 'star' | 'slime' | 'ghost' | 'present'
+  | 'egg' | 'doughnut' | 'lantern' | 'jellyfish' | 'hotair' | 'moon' | 'planet';
 export const PUFF_STYLES: readonly PuffStyle[] = [
   'dandelion', 'sparkle', 'bubble', 'balloon', 'cloud', 'rainbow',
   'snowflake', 'bauble', 'present', 'star', 'slime', 'ghost',
+  'egg', 'doughnut', 'lantern', 'jellyfish', 'hotair', 'moon', 'planet',
 ];
 
 export interface PuffOpts {
@@ -467,8 +473,6 @@ const CLOUD_COLS = ['#ffffff', '#f4f9ff', '#dcebff', '#cfe6ff', '#fff8ec'] as co
 /** Soft pastel rainbow, red to violet. */
 const RAINBOW = ['#ff8a8a', '#ffb36b', '#ffe066', '#8fe08a', '#7cc8ff', '#a99cff', '#e59cf0'] as const;
 const RAINBOW_SOFT = RAINBOW.map((c) => mixHex(c, '#ffffff', 0.3));
-/** [fill, outline] colour pairs. */
-type Duo = readonly [string, string];
 const SNOW_EDGE = '#6f9ad4';
 /** Above this urgency, the faces look a little worried. */
 const WORRIED = 0.5;
@@ -499,6 +503,14 @@ const PRESENT_WRAPS: readonly Wrap[] = [
 ];
 const PRESENT_BURST = ['#ff7a7a', '#ffd45c', '#7ee0c3', '#ff9ec7', '#8fd0ff', '#b99cff', '#ffffff'];
 
+const EGG_BURST = [...EGGS.map((e) => e.shell[0]), '#ffe466', '#ffffff'];
+const DOUGHNUT_BURST = ['#ff9ecb', '#ffe27a', '#8fd0ff', '#96e6cb', '#bca2ff', '#ffffff'] as const;
+const LANTERN_BURST = ['#ffd45c', '#ff7a6b', '#fff1a8', '#ff94c0', '#ffb84a'] as const;
+const JELLY_BURST = [...JELLIES.map((c) => c[0]), '#e8f7ff', '#ffffff'];
+const HOTAIR_BURST = ['#ff7a7a', '#ffd45c', '#7ee0c3', '#8fd0ff', '#b99cff', '#ffffff'] as const;
+const MOON_BURST = ['#ffea94', '#fffde0', '#7f9df2', '#dce6ff', '#ffd84a'] as const;
+const PLANET_BURST = [...WORLDS.map((w) => w.ball[0]), '#fff1a8', '#ffffff'];
+
 /** A seed's pick out of n variants (always 0..n-1). */
 function pick(seed: number, n: number): number {
   return (((seed | 0) % n) + n) % n;
@@ -518,6 +530,13 @@ export function puffBurstColors(style: PuffStyle): readonly string[] | null {
     case 'slime': return SLIME_BURST;
     case 'ghost': return GHOST_COLS;
     case 'present': return PRESENT_BURST;
+    case 'egg': return EGG_BURST;
+    case 'doughnut': return DOUGHNUT_BURST;
+    case 'lantern': return LANTERN_BURST;
+    case 'jellyfish': return JELLY_BURST;
+    case 'hotair': return HOTAIR_BURST;
+    case 'moon': return MOON_BURST;
+    case 'planet': return PLANET_BURST;
     default: return null;
   }
 }
@@ -529,7 +548,9 @@ const puffCache = new Map<string, PuffCache>();
 /** Head sprites for each style, as cached layers. */
 type Layer = 'dandelion' | 'rainbow' | 'bubble-sheen' | 'bubble-hi' | 'balloon' | 'cloud'
   | 'snow-glow' | 'snowflake' | 'bauble' | 'star-glow' | 'star' | 'star-worried' | 'slime' | 'slime-worried'
-  | 'ghost' | 'ghost-worried' | 'ghost-arm' | 'present-box' | 'present-lid';
+  | 'ghost' | 'ghost-worried' | 'ghost-arm' | 'present-box' | 'present-lid'
+  | 'egg-top' | 'egg-bottom' | 'chick' | 'chick-worried' | 'doughnut' | 'doughnut-worried' | 'lantern' | 'lantern-glow'
+  | 'jelly' | 'jelly-worried' | 'hotair' | 'moon' | 'moon-worried' | 'ring-back' | 'ring-front' | 'planet' | 'planet-worried';
 
 /** How many seeded looks a layer has (limited so the cache stays small). */
 function layerVariety(layer: Layer): number {
@@ -541,6 +562,12 @@ function layerVariety(layer: Layer): number {
     case 'bauble': return BAUBLE_COLS.length * 2;
     case 'slime': case 'slime-worried': return SLIME_COLS.length;
     case 'present-box': case 'present-lid': return PRESENT_WRAPS.length;
+    case 'egg-top': case 'egg-bottom': return EGGS.length;
+    case 'doughnut': case 'doughnut-worried': return DOUGHNUTS.length;
+    case 'lantern': return LANTERNS.length;
+    case 'jelly': case 'jelly-worried': return JELLIES.length;
+    case 'hotair': return HOT_AIRS.length;
+    case 'ring-back': case 'ring-front': case 'planet': case 'planet-worried': return WORLDS.length;
     default: return 1;
   }
 }
@@ -576,6 +603,23 @@ function getPuffCache(seed: number, radius: number, layer: Layer = 'dandelion'):
     case 'ghost-arm': renderGhostArm(g, bucket, 1); break;
     case 'present-box': renderPresentBox(g, bucket, PRESENT_WRAPS[sd]); break;
     case 'present-lid': renderPresentLid(g, bucket, PRESENT_WRAPS[sd]); break;
+    case 'egg-top': renderEgg(g, bucket, EGGS[sd], true); break;
+    case 'egg-bottom': renderEgg(g, bucket, EGGS[sd], false); break;
+    case 'chick': renderChick(g, bucket, false); break;
+    case 'chick-worried': renderChick(g, bucket, true); break;
+    case 'doughnut': renderDoughnut(g, bucket, DOUGHNUTS[sd], false); break;
+    case 'doughnut-worried': renderDoughnut(g, bucket, DOUGHNUTS[sd], true); break;
+    case 'lantern': renderLantern(g, bucket, LANTERNS[sd]); break;
+    case 'lantern-glow': renderLanternGlow(g, bucket); break;
+    case 'jelly': renderJelly(g, bucket, JELLIES[sd], false); break;
+    case 'jelly-worried': renderJelly(g, bucket, JELLIES[sd], true); break;
+    case 'hotair': renderHotAir(g, bucket, HOT_AIRS[sd]); break;
+    case 'moon': renderMoon(g, bucket, false); break;
+    case 'moon-worried': renderMoon(g, bucket, true); break;
+    case 'ring-back': renderRing(g, bucket, WORLDS[sd], false); break;
+    case 'ring-front': renderRing(g, bucket, WORLDS[sd], true); break;
+    case 'planet': renderPlanet(g, bucket, WORLDS[sd], false); break;
+    case 'planet-worried': renderPlanet(g, bucket, WORLDS[sd], true); break;
   }
   e = { c, half, r: bucket };
   puffCache.set(key, e);
@@ -913,77 +957,6 @@ function renderCloud(g: Ctx, r: number): void {
   g.beginPath();
   g.arc(0, 0.17 * r, 0.08 * r, 0.2 * Math.PI, 0.8 * Math.PI);
   g.stroke();
-}
-
-/** A '#rrggbb' colour with some alpha. */
-function rgba(hex: string, a: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
-}
-
-/** How a cute face's mouth looks: a smile, a happy open mouth, or a little worried 'o' (with raised brows). */
-type Mouth = 'smile' | 'open' | 'o';
-/** A soft round face: shiny eyes, rosy cheeks and a mouth. */
-function drawCuteFace(g: Ctx, r: number, cx: number, cy: number, spread: number, scale: number, mouth: Mouth, cheek = 'rgba(255,143,166,0.55)'): void {
-  const s = r * scale;
-  g.fillStyle = cheek;
-  g.beginPath();
-  g.ellipse(cx - spread * 1.75, cy + s * 0.2, s * 0.13, s * 0.08, 0, 0, TAU);
-  g.ellipse(cx + spread * 1.75, cy + s * 0.2, s * 0.13, s * 0.08, 0, 0, TAU);
-  g.fill();
-  g.fillStyle = INK;
-  g.beginPath();
-  g.ellipse(cx - spread, cy, s * 0.09, s * 0.115, 0, 0, TAU);
-  g.ellipse(cx + spread, cy, s * 0.09, s * 0.115, 0, 0, TAU);
-  g.fill();
-  g.fillStyle = '#ffffff';
-  g.beginPath();
-  for (const ex of [cx - spread, cx + spread]) {
-    g.moveTo(ex - s * 0.025 + s * 0.04, cy - s * 0.04);
-    g.arc(ex - s * 0.025, cy - s * 0.04, s * 0.04, 0, TAU);
-    g.moveTo(ex + s * 0.035 + s * 0.018, cy + s * 0.045);
-    g.arc(ex + s * 0.035, cy + s * 0.045, s * 0.018, 0, TAU);
-  }
-  g.fill();
-  const my = cy + s * 0.13;
-  if (mouth === 'o') {
-    // worried, not scared: brows lifted in the middle and a small round mouth
-    g.strokeStyle = INK;
-    g.lineCap = 'round';
-    g.lineWidth = Math.max(1, s * 0.035);
-    g.beginPath();
-    for (const side of [-1, 1]) {
-      const ex = cx + side * spread;
-      g.moveTo(ex + side * s * 0.1, cy - s * 0.17);
-      g.quadraticCurveTo(ex, cy - s * 0.22, ex - side * s * 0.07, cy - s * 0.25);
-    }
-    g.stroke();
-    g.fillStyle = '#7a3b5a';
-    g.beginPath();
-    g.ellipse(cx, my + s * 0.03, s * 0.05, s * 0.06, 0, 0, TAU);
-    g.fill();
-    return;
-  }
-  if (mouth === 'open') {
-    g.fillStyle = '#7a3b5a';
-    g.beginPath();
-    g.moveTo(cx - s * 0.11, my);
-    g.quadraticCurveTo(cx, my + s * 0.02, cx + s * 0.11, my);
-    g.quadraticCurveTo(cx + s * 0.1, my + s * 0.16, cx, my + s * 0.16);
-    g.quadraticCurveTo(cx - s * 0.1, my + s * 0.16, cx - s * 0.11, my);
-    g.fill();
-    g.fillStyle = '#ff8fa6';
-    g.beginPath();
-    g.ellipse(cx, my + s * 0.12, s * 0.055, s * 0.035, 0, 0, TAU);
-    g.fill();
-  } else {
-    g.strokeStyle = INK;
-    g.lineWidth = Math.max(1.1, s * 0.04);
-    g.lineCap = 'round';
-    g.beginPath();
-    g.arc(cx, my - s * 0.04, s * 0.09, 0.2 * Math.PI, 0.8 * Math.PI);
-    g.stroke();
-  }
 }
 
 // ---- snowflake: a slowly turning crystal over a soft glow
@@ -1623,13 +1596,6 @@ function renderPresentLid(g: Ctx, r: number, w: Wrap): void {
   g.stroke();
 }
 
-function mixHex(a: string, b: string, t: number): string {
-  const A = parseInt(a.slice(1), 16);
-  const B = parseInt(b.slice(1), 16);
-  const ch = (s: number) => Math.round(((A >> s) & 255) + (((B >> s) & 255) - ((A >> s) & 255)) * t);
-  return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
-}
-
 function drawHeadImage(ctx: CanvasRenderingContext2D, cache: PuffCache, r: number, sx: number, sy: number): void {
   const s = r / cache.r;
   ctx.scale(s * sx, s * sy);
@@ -1929,6 +1895,200 @@ export function drawPuff(ctx: CanvasRenderingContext2D, o: PuffOpts): void {
     drawHeadImage(ctx, lid, r, 1, 1);
     ctx.restore();
     if (urg > 0.15) drawDriftingSparkles(ctx, x, y, r, t, seed, urg, wrap.ribbon[0], 1.25, 0.33, 1);
+    return;
+  }
+
+  if (style === 'egg') {
+    // every so often the top of the shell lifts and a chick peeps out (more often when about to drift away)
+    const peepAt = (period: number) => {
+      const p = ((t + ph + 0.9) % period) / 1.3;
+      return p < 1 ? Math.min(1, Math.sin(p * Math.PI) * 1.5) : 0;
+    };
+    const peep = Math.max(peepAt(4.2), peepAt(1.9) * clamp01((urg - 0.15) / 0.2));
+    const bottom = r * 0.92;
+    ctx.translate(0, bottom);
+    ctx.rotate(Math.sin(t * 1.9 + ph) * 0.07 + sway * 0.4 + wob);
+    ctx.scale(breathe, breathe);
+    ctx.translate(0, -bottom);
+    if (peep > 0.01) {
+      ctx.save();
+      ctx.translate(0, r * (0.36 - peep * 0.56));
+      drawHeadImage(ctx, getPuffCache(0, r, urg > WORRIED ? 'chick-worried' : 'chick'), r, 1, 1);
+      ctx.restore();
+    }
+    ctx.save();
+    drawHeadImage(ctx, getPuffCache(seed, r, 'egg-bottom'), r, 1, 1);
+    ctx.restore();
+    ctx.translate(r * 0.7, r * EGG_CRACK);
+    ctx.rotate(peep * 0.3);
+    ctx.translate(-r * 0.7, -r * EGG_CRACK - peep * r * 0.5);
+    drawHeadImage(ctx, getPuffCache(seed, r, 'egg-top'), r, 1, 1);
+    ctx.restore();
+    if (urg > 0.15) drawDriftingSparkles(ctx, x, y, r, t, seed, urg, EGGS[pick(seed, EGGS.length)].shell[0], 1.25, 0.33, 1);
+    return;
+  }
+
+  if (style === 'doughnut') {
+    const cache = getPuffCache(seed, r, urg > WORRIED ? 'doughnut-worried' : 'doughnut');
+    // rolls gently from side to side
+    ctx.rotate(Math.sin(t * 1.3 + ph) * 0.13 + wob);
+    drawHeadImage(ctx, cache, r, breathe, breathe);
+    ctx.restore();
+    if (urg > 0.15) drawDriftingSparkles(ctx, x, y, r, t, seed, urg, DOUGHNUTS[pick(seed, DOUGHNUTS.length)].icing[0], 1.25, 0.33, 1);
+    return;
+  }
+
+  if (style === 'lantern') {
+    const flick = 0.72 + 0.2 * Math.sin(t * 2.2 + ph) + 0.08 * Math.sin(t * 7.3 + ph);
+    const swing = Math.sin(t * 1.4 + ph) * 0.08 + sway * 0.4 + wob;
+    ctx.translate(0, -r * 0.1); // room for the tassel above the word
+    ctx.save();
+    ctx.globalAlpha *= flick;
+    drawHeadImage(ctx, getPuffCache(0, r, 'lantern-glow'), r, breathe, breathe);
+    ctx.restore();
+    ctx.translate(0, -r * 0.95);
+    ctx.rotate(swing);
+    ctx.translate(0, r * 0.95);
+    // tassel, trailing the swing
+    ctx.save();
+    ctx.translate(0, r * 0.76);
+    ctx.rotate(-swing * 1.6 + Math.sin(t * 2.8 + ph) * 0.09);
+    const [fill, edge] = LANTERNS[pick(seed, LANTERNS.length)];
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = Math.max(1.2, r * 0.05);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, r * 0.12); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.05, r * 0.1); ctx.lineTo(-r * 0.11, r * 0.4); ctx.quadraticCurveTo(0, r * 0.44, r * 0.11, r * 0.4); ctx.lineTo(r * 0.05, r * 0.1);
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = Math.max(1, r * 0.03); ctx.stroke();
+    ctx.restore();
+    drawHeadImage(ctx, getPuffCache(seed, r, 'lantern'), r, breathe, breathe);
+    ctx.restore();
+    if (urg > 0.15) drawDriftingSparkles(ctx, x, y, r, t, seed, urg, '#ffd45c', 1.25, 0.33, 1);
+    return;
+  }
+
+  if (style === 'jellyfish') {
+    const [fill, edge] = JELLIES[pick(seed, JELLIES.length)];
+    // swims: the bell squeezes and opens, and the tentacles ripple after it
+    const beat = Math.sin(t * 2.3 + ph);
+    ctx.rotate(sway * 0.8 + wob);
+    ctx.translate(0, -r * 0.1 - beat * r * 0.05); // room for the tentacles above the word
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      const u = (i - 2.5) / 2.5;
+      const frilly = i === 2 || i === 3;
+      const len = r * (frilly ? 0.86 : 0.98 - Math.abs(u) * 0.22);
+      const x0 = u * r * 0.6 * (1 - beat * 0.05);
+      ctx.beginPath();
+      for (let k = 0; k <= 12; k++) {
+        const q = k / 12;
+        const px = x0 + Math.sin(q * (frilly ? 9 : 5.5) - t * 3.4 + i * 1.1 + ph) * r * 0.075 * (0.3 + q) - u * q * r * 0.12;
+        const py = r * 0.16 + q * len;
+        if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+      }
+      const w = r * (frilly ? 0.12 : 0.075);
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = w + Math.max(1.8, r * 0.055);
+      ctx.stroke();
+      ctx.strokeStyle = frilly ? mixHex(fill, '#ffffff', 0.55) : fill;
+      ctx.lineWidth = w;
+      ctx.stroke();
+    }
+    drawHeadImage(ctx, getPuffCache(seed, r, urg > WORRIED ? 'jelly-worried' : 'jelly'), r, breathe * (1 - beat * 0.05), breathe * (1 + beat * 0.05));
+    ctx.restore();
+    if (urg > 0.15) drawDriftingDots(ctx, x, y, r, t, seed, urg, 'rgba(232,247,255,0.85)', '#6fa8d8', false);
+    return;
+  }
+
+  if (style === 'hotair') {
+    const swing = Math.sin(t * 1.2 + ph) * 0.06 + sway * 0.5 + wob;
+    ctx.translate(0, Math.sin(t * 1.5 + ph) * r * 0.03);
+    ctx.rotate(swing);
+    ctx.save();
+    drawHeadImage(ctx, getPuffCache(seed, r, 'hotair'), r, breathe, breathe);
+    ctx.restore();
+    // the burner whooshes now and then
+    const p = (t * 0.55 + ph) % 1;
+    const whoosh = p < 0.45 ? Math.sin((p / 0.45) * Math.PI) : 0;
+    const fh = r * (0.07 + 0.13 * whoosh) * (0.9 + 0.1 * Math.sin(t * 27));
+    for (const [w, k, col] of [[0.055, 1, '#ff8a2e'], [0.03, 0.62, '#fff3a8']] as const) {
+      ctx.beginPath();
+      ctx.moveTo(-w * r, r * (HOT_MOUTH + 0.05));
+      ctx.quadraticCurveTo(-w * r, r * (HOT_MOUTH + 0.05) - fh * k * 0.6, 0, r * (HOT_MOUTH + 0.05) - fh * k);
+      ctx.quadraticCurveTo(w * r, r * (HOT_MOUTH + 0.05) - fh * k * 0.6, w * r, r * (HOT_MOUTH + 0.05));
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+    }
+    ctx.restore();
+    if (urg > 0.15) drawDriftingSparkles(ctx, x, y, r, t, seed, urg, HOT_AIRS[pick(seed, HOT_AIRS.length)][0], 1.25, 0.33, 1);
+    return;
+  }
+
+  if (style === 'moon') {
+    ctx.save();
+    ctx.globalAlpha *= 0.45 + 0.2 * Math.sin(t * 1.6 + ph);
+    drawHeadImage(ctx, getPuffCache(0, r, 'star-glow'), r, 1, 1);
+    ctx.restore();
+    ctx.rotate(Math.sin(t * 0.9 + ph) * 0.09 + wob);
+    ctx.save();
+    drawHeadImage(ctx, getPuffCache(0, r, urg > WORRIED ? 'moon-worried' : 'moon'), r, breathe, breathe);
+    ctx.restore();
+    // pom-pom on the end of the nightcap
+    const [px, py] = MOON_POM;
+    const pw = Math.sin(t * 2.1 + ph) * r * 0.03;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#4a5fb8';
+    ctx.lineWidth = Math.max(1.2, r * 0.04);
+    ctx.beginPath();
+    ctx.arc(px * r * breathe + pw, py * r * breathe + r * 0.05, r * 0.13, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    // little stars twinkling in the crook of the moon, and a sleepy z
+    for (const [sx, sy, ss, k] of [[0.26, 0.12, 0.3, 0], [0.52, 0.42, 0.2, 2]] as const) {
+      const tw = 0.55 + 0.45 * Math.sin(t * 2.6 + k + ph);
+      drawSparkle(ctx, sx * r, sy * r, r * ss * (0.7 + 0.3 * tw), t * 0.4 + k, k ? '#ffffff' : '#ffd84a', 0.5 + 0.5 * tw);
+    }
+    ctx.restore();
+    if (urg > 0.15) drawDriftingSparkles(ctx, x, y, r, t, seed, urg, '#ffea94', 1.25, 0.33, 1);
+    return;
+  }
+
+  if (style === 'planet') {
+    const world = WORLDS[pick(seed, WORLDS.length)];
+    // a tiny moon circles round, passing behind and then in front
+    const a = t * 1.1 + ph;
+    const moon = () => {
+      const mx = Math.cos(a) * r * 1.12;
+      const my = Math.sin(a) * r * 0.36;
+      const mr = r * (0.13 + 0.025 * Math.sin(a));
+      ctx.save();
+      ctx.rotate(RING_TILT - 0.5);
+      ctx.beginPath();
+      ctx.arc(mx, my, mr, 0, TAU);
+      ctx.fillStyle = world.moon[0];
+      ctx.fill();
+      ctx.strokeStyle = world.moon[1];
+      ctx.lineWidth = Math.max(1.1, r * 0.035);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath();
+      ctx.arc(mx - mr * 0.3, my - mr * 0.3, mr * 0.28, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    };
+    ctx.rotate(Math.sin(t * 1.1 + ph) * 0.08 + wob);
+    if (Math.sin(a) < 0) moon();
+    for (const layer of ['ring-back', urg > WORRIED ? 'planet-worried' : 'planet', 'ring-front'] as const) {
+      ctx.save();
+      drawHeadImage(ctx, getPuffCache(seed, r, layer), r, breathe, breathe);
+      ctx.restore();
+    }
+    if (Math.sin(a) >= 0) moon();
+    ctx.restore();
+    if (urg > 0.15) drawDriftingSparkles(ctx, x, y, r, t, seed, urg, world.ball[0], 1.25, 0.33, 1);
     return;
   }
 

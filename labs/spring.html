@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Wordsprout: the spring treasures</title>
+<style>
+  html, body { margin: 0; min-height: 100%; }
+  body { background: linear-gradient(180deg, #bfe6ff, #e6f6ff 700px, #fff3e2 1500px); font-family: 'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif; color: #3d2c4e; }
+  main, header { max-width: 1360px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 22px; }
+  h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.1; }
+  header p { margin: 6px 0 14px; color: #5c4b6e; font-size: 17px; max-width: 70ch; line-height: 1.4; }
+  #hero { display: block; width: 100%; height: clamp(340px, 46vw, 560px); border-radius: 28px; box-shadow: 0 10px 30px rgba(61, 44, 78, 0.18); }
+  #wearing { min-height: 24px; margin: 10px 4px 0; color: #5c4b6e; font-size: 15px; }
+  section { padding: 26px 0 4px; }
+  h2 { margin: 0; font-size: 26px; }
+  section > p { margin: 2px 0 12px; color: #5c4b6e; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .card { font: inherit; color: inherit; text-align: left; border: 3px solid transparent; background: #fffdf8; border-radius: 24px; padding: 9px 10px 12px; box-shadow: 0 5px 16px rgba(61, 44, 78, 0.12); display: flex; flex-direction: column; gap: 9px; }
+  button.card { cursor: pointer; }
+  button.card:hover { border-color: #d9c6f0; }
+  button.card[aria-pressed='true'] { border-color: #a487ea; }
+  .card:focus-visible { outline: 3px solid #6b4fc0; outline-offset: 2px; }
+  .big { width: 100%; height: 215px; border-radius: 17px; background: linear-gradient(180deg, #cfe9ff, #f2faff); }
+  .flowers .big { background: linear-gradient(180deg, #d6efff, #effaea 78%, #cbe8a8 78%); }
+  .row { display: flex; align-items: center; gap: 11px; }
+  .thumb { flex: none; background: #fff4e3; border-radius: 14px; }
+  .row b { font-size: 18px; display: block; line-height: 1.15; }
+  .row small { color: #5c4b6e; font-size: 13.5px; line-height: 1.3; display: block; margin-top: 3px; }
+  footer { height: 48px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌷 The spring treasures</h1>
+  <p id="intro"></p>
+  <canvas id="hero" role="img" aria-label="Bumble flying over a garden of the new flowers with a little friend"></canvas>
+  <p id="wearing" aria-live="polite"></p>
+</header>
+<main id="root"></main>
+<footer></footer>
+<script type="module" src="./spring.ts"></script>
+</body>
+</html>

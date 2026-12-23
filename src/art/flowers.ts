@@ -5,43 +5,48 @@
 import { PETALS, STEM, LEAF, SOIL, SOIL_DARK, clamp01, lerp, easeOutBack, easeOutCubic } from './palette';
 
 export type FlowerKind =
-  | 'sprout' | 'daisy' | 'clover' | 'buttercup' | 'dandelion' | 'peacebloom' | 'crocus' | 'sweetpea'
-  | 'tulip' | 'poppy' | 'bluebell' | 'forgetmenot' | 'cornflower' | 'snowdrop' | 'bluejazz' | 'cosmos' | 'allium'
+  | 'sprout' | 'daisy' | 'clover' | 'buttercup' | 'dandelion' | 'peacebloom' | 'crocus' | 'sweetpea' | 'primrose' | 'daffodil'
+  | 'tulip' | 'poppy' | 'bluebell' | 'forgetmenot' | 'cornflower' | 'snowdrop' | 'bluejazz' | 'cosmos' | 'allium' | 'foxglove' | 'hibiscus' | 'cherryblossom'
   | 'lavender' | 'sunflower' | 'pansy' | 'rose' | 'dahlia' | 'tigerlily' | 'heartblossom'
-  | 'summerspangle' | 'lilyofthevalley' | 'poinsettia'
-  | 'starbloom' | 'goldenlotus' | 'frostlotus' | 'jadevine' | 'moonflower' | 'fairyrose' | 'torchflower'
-  | 'rainbowbloom' | 'phoenixbloom' | 'aurorabloom';
+  | 'summerspangle' | 'lilyofthevalley' | 'poinsettia' | 'birdofparadise' | 'passionflower' | 'fuchsia'
+  | 'starbloom' | 'goldenlotus' | 'frostlotus' | 'jadevine' | 'moonflower' | 'fairyrose' | 'torchflower' | 'candyfloss' | 'crystalbloom' | 'bubblebell'
+  | 'rainbowbloom' | 'phoenixbloom' | 'aurorabloom' | 'galaxybloom';
 
 /** Rarity tier 0..4 (0 Common, 1 Uncommon, 2 Rare, 3 Legendary, 4 Mythic). Keys are in display order. */
 export const FLOWER_RARITY: Record<FlowerKind, number> = {
-  sprout: 0, daisy: 0, clover: 0, buttercup: 0, dandelion: 0, peacebloom: 0, crocus: 0, sweetpea: 0,
+  sprout: 0, daisy: 0, clover: 0, buttercup: 0, dandelion: 0, peacebloom: 0, crocus: 0, sweetpea: 0, primrose: 0, daffodil: 0,
   tulip: 1, poppy: 1, bluebell: 1, forgetmenot: 1, cornflower: 1, snowdrop: 1, bluejazz: 1, cosmos: 1, allium: 1,
+  foxglove: 1, hibiscus: 1, cherryblossom: 1,
   lavender: 2, sunflower: 2, pansy: 2, rose: 2, dahlia: 2, tigerlily: 2, heartblossom: 2,
-  summerspangle: 2, lilyofthevalley: 2, poinsettia: 2,
+  summerspangle: 2, lilyofthevalley: 2, poinsettia: 2, birdofparadise: 2, passionflower: 2, fuchsia: 2,
   starbloom: 3, goldenlotus: 3, frostlotus: 3, jadevine: 3, moonflower: 3, fairyrose: 3, torchflower: 3,
-  rainbowbloom: 4, phoenixbloom: 4, aurorabloom: 4,
+  candyfloss: 3, crystalbloom: 3, bubblebell: 3,
+  rainbowbloom: 4, phoenixbloom: 4, aurorabloom: 4, galaxybloom: 4,
 };
 
 /** Every kind, in display order (by tier). */
 export const FLOWER_KINDS: readonly FlowerKind[] = [
-  'sprout', 'daisy', 'clover', 'buttercup', 'dandelion', 'peacebloom', 'crocus', 'sweetpea',
+  'sprout', 'daisy', 'clover', 'buttercup', 'dandelion', 'peacebloom', 'crocus', 'sweetpea', 'primrose', 'daffodil',
   'tulip', 'poppy', 'bluebell', 'forgetmenot', 'cornflower', 'snowdrop', 'bluejazz', 'cosmos', 'allium',
+  'foxglove', 'hibiscus', 'cherryblossom',
   'lavender', 'sunflower', 'pansy', 'rose', 'dahlia', 'tigerlily', 'heartblossom',
-  'summerspangle', 'lilyofthevalley', 'poinsettia',
+  'summerspangle', 'lilyofthevalley', 'poinsettia', 'birdofparadise', 'passionflower', 'fuchsia',
   'starbloom', 'goldenlotus', 'frostlotus', 'jadevine', 'moonflower', 'fairyrose', 'torchflower',
-  'rainbowbloom', 'phoenixbloom', 'aurorabloom',
+  'candyfloss', 'crystalbloom', 'bubblebell',
+  'rainbowbloom', 'phoenixbloom', 'aurorabloom', 'galaxybloom',
 ];
 
 export const FLOWER_NAMES: Record<FlowerKind, string> = {
   sprout: 'Sprout', daisy: 'Daisy', clover: 'Clover', buttercup: 'Buttercup', dandelion: 'Dandelion', peacebloom: 'Peacebloom',
-  crocus: 'Crocus', sweetpea: 'Sweet Pea',
+  crocus: 'Crocus', sweetpea: 'Sweet Pea', primrose: 'Primrose', daffodil: 'Daffodil',
   tulip: 'Tulip', poppy: 'Poppy', bluebell: 'Bluebell', forgetmenot: 'Forget-me-not', cornflower: 'Cornflower', snowdrop: 'Snowdrop',
-  bluejazz: 'Blue Jazz', cosmos: 'Cosmos', allium: 'Allium',
+  bluejazz: 'Blue Jazz', cosmos: 'Cosmos', allium: 'Allium', foxglove: 'Foxglove', hibiscus: 'Hibiscus', cherryblossom: 'Cherry Blossom',
   lavender: 'Lavender', sunflower: 'Sunflower', pansy: 'Pansy', rose: 'Rose', dahlia: 'Dahlia', tigerlily: 'Tiger Lily', heartblossom: 'Heartblossom',
   summerspangle: 'Summer Spangle', lilyofthevalley: 'Lily of the Valley', poinsettia: 'Poinsettia',
+  birdofparadise: 'Bird of Paradise', passionflower: 'Passionflower', fuchsia: 'Fuchsia',
   starbloom: 'Starbloom', goldenlotus: 'Golden Lotus', frostlotus: 'Frost Lotus', jadevine: 'Jade Vine', moonflower: 'Moonflower',
-  fairyrose: 'Fairy Rose', torchflower: 'Torchflower',
-  rainbowbloom: 'Rainbow Bloom', phoenixbloom: 'Phoenix Bloom', aurorabloom: 'Aurora Bloom',
+  fairyrose: 'Fairy Rose', torchflower: 'Torchflower', candyfloss: 'Candyfloss Bloom', crystalbloom: 'Crystal Bloom', bubblebell: 'Bubblebell',
+  rainbowbloom: 'Rainbow Bloom', phoenixbloom: 'Phoenix Bloom', aurorabloom: 'Aurora Bloom', galaxybloom: 'Galaxy Bloom',
 };
 
 export const TIER_NAMES = ['Common', 'Uncommon', 'Rare', 'Legendary', 'Mythic'] as const;
@@ -50,13 +55,13 @@ export const TIER_NAMES = ['Common', 'Uncommon', 'Rare', 'Legendary', 'Mythic'] 
 export function flowerAnimated(kind: FlowerKind): boolean {
   return kind === 'starbloom' || kind === 'rainbowbloom' || kind === 'goldenlotus' || kind === 'frostlotus'
     || kind === 'moonflower' || kind === 'phoenixbloom' || kind === 'fairyrose' || kind === 'torchflower'
-    || kind === 'aurorabloom';
+    || kind === 'aurorabloom' || kind === 'candyfloss' || kind === 'crystalbloom' || kind === 'bubblebell' || kind === 'galaxybloom';
 }
 
 /** Size multiplier the renderer applies to each kind. */
 export function flowerSizeScale(kind: FlowerKind): number {
   if (kind === 'sprout') return 0.55;
-  if (kind === 'sunflower' || kind === 'rainbowbloom' || kind === 'phoenixbloom' || kind === 'aurorabloom') return 1.18;
+  if (kind === 'sunflower' || kind === 'rainbowbloom' || kind === 'phoenixbloom' || kind === 'aurorabloom' || kind === 'galaxybloom') return 1.18;
   return 1;
 }
 
@@ -2148,6 +2153,698 @@ function headAurora(ctx: C, st: Style): void {
   ctx.globalAlpha = 1;
 }
 
+// ================================================================ the spring flowers
+const PRIM: Col = { fill: '#fff3b0', stroke: '#c9a53c' };
+const DAFF: Col = { fill: '#fff08a', stroke: '#c9a020' };
+const DAFF_CUP: Col = { fill: '#ffa63a', stroke: '#b8641a' };
+const FOX_PINK: Col = { fill: '#f28ad0', stroke: '#a83c86' };
+const FOX_LILAC: Col = { fill: '#c79af5', stroke: '#7848b8' };
+const HIB_CORAL: Col = { fill: '#ff7f70', stroke: '#b83a44' };
+const HIB_PINK: Col = { fill: '#ff82b8', stroke: '#b83c78' };
+const HIB_SUN: Col = { fill: '#ffc44a', stroke: '#c07418' };
+const CHERRY: Col = { fill: '#ffd6e6', stroke: '#cf6f9a' };
+const BARK: Col = { fill: '#9a6a4c', stroke: '#5f3d2a' };
+const CHERRY_LEAF: Col = { fill: '#b8c86a', stroke: '#7a7a34' };
+const PARADISE: Col = { fill: '#ff9a2a', stroke: '#b8501a' };
+const PARADISE_BLUE: Col = { fill: '#4a6cf0', stroke: '#2a3aa0' };
+const PASSION: Col = { fill: '#f1e8ff', stroke: '#8a74bc' };
+const FUCHSIA: Col = { fill: '#ff4f94', stroke: '#a81a5c' };
+const FUCHSIA_IN: Col = { fill: '#8f5ae8', stroke: '#4c2a9a' };
+const FLOSS: Col = { fill: '#ffb0d8', stroke: '#c8649a' };
+const CRYSTAL: Col = { fill: '#a8ecff', stroke: '#4a86c4' };
+const BUBBLY: Col = { fill: '#7fe0ea', stroke: '#2a8a9c' };
+const GALAXY: Col = { fill: '#6a4ae0', stroke: '#2a1a70' };
+const GALAXY_LEAF: Col = { fill: '#5f9ac8', stroke: '#2c4f8a' };
+
+/** A broad petal with a heart-shaped notch in its tip. */
+function primPetal(ctx: C, w: number): void {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-w * 0.5, -0.2, -w * 1.25, -0.62, -w * 0.8, -0.93);
+  ctx.quadraticCurveTo(-w * 0.35, -1.08, 0, -0.84);
+  ctx.quadraticCurveTo(w * 0.35, -1.08, w * 0.8, -0.93);
+  ctx.bezierCurveTo(w * 1.25, -0.62, w * 0.5, -0.2, 0, 0);
+  ctx.closePath();
+}
+/** One primrose, facing you. */
+function primFace(ctx: C, st: Style, lw: number): void {
+  ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = st.stroke;
+  ctx.save();
+  for (let i = 0; i < 5; i++) { ctx.rotate(TAU / 5); primPetal(ctx, 0.52); ctx.fillStyle = gPg(ctx, st); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+  // egg-yolk star in the middle
+  ctx.save();
+  ctx.fillStyle = '#ffbe2e';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * TAU - Math.PI / 2 + TAU / 10, r = i % 2 ? 0.44 : 0.2;
+    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(0, 0, 0.12, 0, TAU);
+  ctx.fillStyle = '#c8d84a'; ctx.fill(); ctx.strokeStyle = '#8a8a1a'; ctx.lineWidth = lw * 0.8; ctx.stroke();
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) { ctx.rotate(TAU / 5); oval(ctx, -0.2, -0.76, 0.06, 0.12, 0.5); }
+  ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+  ctx.restore();
+}
+function headPrimrose(ctx: C, st: Style): void {
+  // a posy of three on short stalks
+  ctx.lineCap = 'round';
+  for (const [x, y] of [[-0.82, -0.05], [0.84, 0.05]]) {
+    ctx.beginPath(); ctx.moveTo(0, 0.75); ctx.quadraticCurveTo(x * 0.75, 0.6, x, y);
+    ctx.strokeStyle = STEM.stroke; ctx.lineWidth = 0.12 + LW * 1.4; ctx.stroke();
+    ctx.strokeStyle = STEM.fill; ctx.lineWidth = 0.12; ctx.stroke();
+  }
+  for (const [x, y, s, r] of [[-0.86, -0.02, 0.62, 0.3], [0.88, 0.08, 0.6, -0.2], [0, -0.42, 0.78, 0]]) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(r); primFace(ctx, st, LW / s); ctx.restore();
+  }
+}
+
+function headDaffodil(ctx: C, st: Style): void {
+  const cup = sty(DAFF_CUP);
+  ctx.lineJoin = 'round'; ctx.lineWidth = LW; ctx.strokeStyle = st.stroke;
+  // six pointed petals, back three then front three
+  for (let ring = 0; ring < 2; ring++) {
+    ctx.save();
+    ctx.rotate(ring ? 0 : TAU / 6);
+    for (let i = 0; i < 3; i++) {
+      ctx.rotate(TAU / 3);
+      petalPath(ctx, 1, 0.42, 0.55);
+      ctx.fillStyle = ring ? gPg(ctx, st) : gDg(ctx, st); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -0.4); ctx.quadraticCurveTo(0.03, -0.65, 0, -0.84);
+      ctx.globalAlpha = 0.4; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+  // frilly trumpet looking out at you
+  ctx.beginPath();
+  const n = 12;
+  for (let i = 0; i <= n * 6; i++) {
+    const a = (i / (n * 6)) * TAU, r = 0.46 + 0.045 * Math.cos(a * n);
+    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fillStyle = gRg(ctx, cup); ctx.fill();
+  ctx.fillStyle = 'rgba(255,190,70,0.75)'; ctx.fill();
+  ctx.strokeStyle = cup.stroke; ctx.lineWidth = LW * 1.1; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0.015, 0.31, 0, TAU);
+  ctx.fillStyle = '#e0701a'; ctx.fill();
+  ctx.lineWidth = LW * 0.8; ctx.stroke();
+  // folds in the frill
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * TAU; ctx.moveTo(Math.cos(a) * 0.33, Math.sin(a) * 0.33); ctx.lineTo(Math.cos(a) * 0.41, Math.sin(a) * 0.41); }
+  ctx.globalAlpha = 0.5; ctx.stroke(); ctx.globalAlpha = 1;
+  // stamens
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * TAU + 0.3;
+    ctx.beginPath(); ctx.arc(Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0.055, 0, TAU);
+    ctx.fillStyle = '#ffe98a'; ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, 0.06, 0, TAU); ctx.fillStyle = '#fff6c0'; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 0.41, 3.5, 4.5);
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = LW * 1.4; ctx.lineCap = 'round'; ctx.stroke();
+}
+
+/** A foxglove bell hanging from (0, 0), its spotty mouth turned towards you. */
+function gloveBell(ctx: C, st: Style, lw: number): void {
+  ctx.beginPath();
+  ctx.moveTo(-0.14, 0);
+  ctx.bezierCurveTo(-0.32, 0.25, -0.3, 0.55, -0.42, 0.82);
+  ctx.quadraticCurveTo(-0.3, 1.04, 0, 1.06);
+  ctx.quadraticCurveTo(0.3, 1.04, 0.42, 0.82);
+  ctx.bezierCurveTo(0.3, 0.55, 0.32, 0.25, 0.14, 0);
+  ctx.closePath();
+  ctx.fillStyle = gVg(ctx, st); ctx.fill();
+  ctx.strokeStyle = st.stroke; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0.86, 0.3, 0.13, 0, 0, TAU);
+  ctx.fillStyle = '#fff0f8'; ctx.fill();
+  ctx.lineWidth = lw * 0.8; ctx.stroke();
+  ctx.fillStyle = st.deep;
+  ctx.beginPath();
+  for (const [x, y, r] of [[-0.12, 0.86, 0.036], [0.02, 0.92, 0.036], [0.14, 0.85, 0.034], [0.01, 0.81, 0.028]]) oval(ctx, x, y, r, r, 0);
+  ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-0.17, 0.38, 0.045, 0.17, 0.12, 0, TAU);
+  ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+}
+function headFoxglove(ctx: C, st: Style): void {
+  // a tall spike: bells biggest at the bottom, little buds at the tip
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, 0.1); ctx.quadraticCurveTo(0.05, -1.4, 0, -2.75);
+  ctx.strokeStyle = STEM.stroke; ctx.lineWidth = 0.13 + LW * 1.5; ctx.stroke();
+  ctx.strokeStyle = STEM.fill; ctx.lineWidth = 0.13; ctx.stroke();
+  const bud = sty(LEAF);
+  for (let i = 0; i < 4; i++) {
+    const s = 0.2 - i * 0.03, y = -2.28 - i * 0.18, x = (i % 2 ? 1 : -1) * (0.13 - i * 0.03);
+    ctx.beginPath(); ctx.ellipse(x, y, s * 0.62, s, x * 2, 0, TAU);
+    ctx.fillStyle = i < 2 ? st.light : bud.light; ctx.fill();
+    ctx.strokeStyle = i < 2 ? st.stroke : bud.stroke; ctx.lineWidth = LW; ctx.stroke();
+  }
+  // from the top down, so lower bells overlap the ones above
+  const rows = 5;
+  for (let i = rows - 1; i >= 0; i--) {
+    const s = 0.86 - i * 0.105, y = -0.5 - i * 0.37;
+    for (const side of [-1, 1]) {
+      const yy = y - (side > 0 ? 0.17 : 0);
+      ctx.save();
+      ctx.translate(side * 0.05, yy);
+      ctx.rotate(-side * (0.82 - i * 0.05));
+      ctx.scale(s, s);
+      gloveBell(ctx, st, LW / s);
+      ctx.restore();
+    }
+  }
+  ctx.save(); ctx.translate(0.02, -0.55); ctx.scale(0.86, 0.86); gloveBell(ctx, st, LW / 0.86); ctx.restore();
+  ctx.save(); ctx.translate(0, -1.22); ctx.scale(0.68, 0.68); gloveBell(ctx, st, LW / 0.68); ctx.restore();
+  ctx.save(); ctx.translate(0, -1.8); ctx.scale(0.5, 0.5); gloveBell(ctx, st, LW / 0.5); ctx.restore();
+}
+
+function hibPetal(ctx: C): void {
+  // broad, ruffled and overlapping
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-0.3, -0.12, -0.66, -0.5, -0.56, -0.78);
+  ctx.quadraticCurveTo(-0.5, -0.94, -0.34, -0.92);
+  ctx.quadraticCurveTo(-0.2, -1.06, -0.05, -0.97);
+  ctx.quadraticCurveTo(0.12, -1.07, 0.24, -0.94);
+  ctx.quadraticCurveTo(0.44, -0.96, 0.48, -0.78);
+  ctx.bezierCurveTo(0.58, -0.48, 0.25, -0.12, 0, 0);
+  ctx.closePath();
+}
+function headHibiscus(ctx: C, st: Style): void {
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.save();
+  for (let i = 0; i < 5; i++) {
+    ctx.rotate(TAU / 5);
+    hibPetal(ctx);
+    ctx.fillStyle = gPg(ctx, st); ctx.fill();
+    ctx.strokeStyle = st.stroke; ctx.lineWidth = LW; ctx.stroke();
+    // veins and a dark throat
+    ctx.beginPath();
+    for (const x of [-0.3, -0.1, 0.1, 0.3]) { ctx.moveTo(x * 0.25, -0.2); ctx.quadraticCurveTo(x * 0.7, -0.5, x, -0.78); }
+    ctx.globalAlpha = 0.32; ctx.lineWidth = LW * 0.8; ctx.stroke(); ctx.globalAlpha = 1;
+    petalPath(ctx, 0.46, 0.16, 0.8);
+    ctx.fillStyle = 'rgba(150,20,70,0.6)'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-0.33, -0.72, 0.05, 0.13, 0.5, 0, TAU);
+    ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill();
+  }
+  ctx.restore();
+  // the long column of golden stamens, poking out towards you and up
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(0.12, -0.3, 0.42, -0.52);
+  ctx.strokeStyle = '#a8501a'; ctx.lineWidth = 0.1 + LW * 1.4; ctx.stroke();
+  ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 0.1; ctx.stroke();
+  for (let i = 0; i < 11; i++) {
+    const u = 0.42 + i * 0.055, x = u * u * 0.42 + 0.06 * u, y = -0.62 * u + 0.1 * u * u, s = i % 2 ? 1 : -1;
+    ctx.beginPath(); ctx.arc(x + s * 0.075, y + s * 0.055, 0.045, 0, TAU);
+    ctx.fillStyle = '#ffd23a'; ctx.fill(); ctx.strokeStyle = '#b8741a'; ctx.lineWidth = LW * 0.6; ctx.stroke();
+  }
+  ctx.fillStyle = '#ff4a5a'; ctx.strokeStyle = '#9a1a3a';
+  for (const [x, y] of [[0.42, -0.62], [0.52, -0.55], [0.53, -0.44]]) { ctx.beginPath(); ctx.arc(x, y, 0.045, 0, TAU); ctx.fill(); ctx.stroke(); }
+}
+
+function blossom(ctx: C, st: Style, x: number, y: number, s: number, rot: number): void {
+  const lw = LW / s;
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(rot);
+  ctx.lineJoin = 'round';
+  for (let i = 0; i < 5; i++) {
+    ctx.rotate(TAU / 5);
+    primPetal(ctx, 0.5);
+    ctx.fillStyle = gPg(ctx, st); ctx.fill();
+    ctx.strokeStyle = st.stroke; ctx.lineWidth = lw; ctx.stroke();
+  }
+  // rosy heart and a ring of fine stamens
+  ctx.beginPath(); ctx.arc(0, 0, 0.2, 0, TAU); ctx.fillStyle = '#ff7fae'; ctx.fill();
+  ctx.beginPath();
+  for (let i = 0; i < 9; i++) { const a = i * 0.698; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 0.38, Math.sin(a) * 0.38); }
+  ctx.strokeStyle = '#d84a80'; ctx.lineWidth = lw * 0.7; ctx.stroke();
+  ctx.beginPath();
+  for (let i = 0; i < 9; i++) { const a = i * 0.698; oval(ctx, Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0.055, 0.055, 0); }
+  ctx.fillStyle = '#ffc83a'; ctx.fill();
+  ctx.restore();
+}
+function headCherry(ctx: C, st: Style, seed: number): void {
+  // a flowering twig: brown branches, blossom, buds and coppery new leaves
+  const bark = sty(BARK), lf = sty(CHERRY_LEAF);
+  const m = hr(seed, 3) < 0.5 ? -1 : 1;
+  ctx.save();
+  ctx.scale(m, 1);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const twigs = () => {
+    ctx.beginPath();
+    ctx.moveTo(0, 0.15); ctx.quadraticCurveTo(-0.05, -0.5, 0.35, -1.55);
+    ctx.moveTo(0, -0.1); ctx.quadraticCurveTo(-0.35, -0.55, -1.0, -0.95);
+    ctx.moveTo(0.08, -0.65); ctx.quadraticCurveTo(0.5, -0.75, 1.0, -0.68);
+  };
+  twigs(); ctx.strokeStyle = bark.stroke; ctx.lineWidth = 0.097 + LW * 1.6; ctx.stroke();
+  ctx.strokeStyle = bark.fill; ctx.lineWidth = 0.097;
+  // the main twig runs on into the stem, with no seam
+  ctx.moveTo(0, 0.32); ctx.lineTo(0, 0); ctx.stroke();
+  for (const [x, y, a, l] of [[-0.72, -0.82, -1.9, 0.5], [0.3, -1.4, 0.9, 0.46], [0.72, -0.72, 2.3, 0.46], [0.02, -0.4, 1.6, 0.42]]) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); leaf(ctx, l < 0.5 ? 0.5 : l, 0.24, 0.1, LW, lf); ctx.restore();
+  }
+  // buds on little stalks
+  for (const [x, y, x1, y1] of [[0.33, -1.5, 0.62, -1.72], [-0.95, -0.92, -1.22, -1.2], [0.95, -0.68, 1.28, -0.86]]) {
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x1, y1); ctx.strokeStyle = '#8a9a4a'; ctx.lineWidth = LW * 1.8; ctx.stroke();
+    ctx.save();
+    ctx.translate(x1, y1); ctx.rotate(Math.atan2(y1 - y, x1 - x) + Math.PI / 2);
+    ctx.beginPath(); ctx.moveTo(0, 0.13); ctx.bezierCurveTo(-0.2, 0.08, -0.14, -0.14, 0, -0.2); ctx.bezierCurveTo(0.14, -0.14, 0.2, 0.08, 0, 0.13); ctx.closePath();
+    ctx.fillStyle = '#ff9cc2'; ctx.fill(); ctx.strokeStyle = '#b8447a'; ctx.lineWidth = LW; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0.02, 0.08); ctx.quadraticCurveTo(0.07, -0.04, 0, -0.17); ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.ellipse(-0.06, -0.02, 0.025, 0.06, 0.15, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0.12, 0.09, 0.05, 0, 0, TAU); ctx.fillStyle = '#a85a4a'; ctx.fill();
+    ctx.restore();
+  }
+  // the lowest blossom sits where the twig meets the stem
+  blossom(ctx, st, 0.12, 0.08, 0.36, 0.5);
+  blossom(ctx, st, -0.98, -0.82, 0.4, 0.4);
+  blossom(ctx, st, 0.98, -0.5, 0.4, 0.9);
+  blossom(ctx, st, 0.24, -1.62, 0.42, 0.2);
+  blossom(ctx, st, -0.36, -1.18, 0.46, 0.7);
+  blossom(ctx, st, 0.52, -1.02, 0.46, 0.1);
+  blossom(ctx, st, -0.3, -0.44, 0.5, 0);
+  ctx.restore();
+}
+
+/** A pointed flame-shaped sepal. */
+function sepal(ctx: C, len: number, w: number, curve: number): void {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-w * 1.1, -len * 0.25, -w * 0.9 + curve, -len * 0.7, curve, -len);
+  ctx.bezierCurveTo(w * 0.7 + curve, -len * 0.7, w * 1.1, -len * 0.25, 0, 0);
+  ctx.closePath();
+}
+let gBeak: CanvasGradient | null = null;
+function headParadise(ctx: C, st: Style, seed: number): void {
+  if (!gBeak) {
+    const g = ctx.createLinearGradient(-0.3, 0, 1.5, 0);
+    g.addColorStop(0, '#6dbb52'); g.addColorStop(0.45, '#8fb84a'); g.addColorStop(0.75, '#e07a5a'); g.addColorStop(1, '#d8405a');
+    gBeak = g;
+  }
+  const blue = sty(PARADISE_BLUE);
+  ctx.save();
+  ctx.scale(hr(seed, 3) < 0.5 ? -1 : 1, 1);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // crest of orange flames, back to front, with blue tongues between
+  const plumes: readonly (readonly [number, number, number, boolean])[] = [
+    [-0.95, 1.25, 0.2, false], [-0.68, 1.4, 0.13, true], [-0.42, 1.5, 0.22, false], [0.42, 1.44, 0.13, true], [0.12, 1.55, 0.22, false], [0.72, 1.25, 0.2, false],
+  ];
+  for (const [a, len, w, isBlue] of plumes) {
+    ctx.save();
+    ctx.translate(0.12, -0.05);
+    ctx.rotate(a);
+    ctx.scale(len, len);
+    sepal(ctx, 1, w / len * 1.15, a * 0.06);
+    ctx.fillStyle = gPg(ctx, isBlue ? blue : st); ctx.fill();
+    ctx.strokeStyle = isBlue ? blue.stroke : st.stroke; ctx.lineWidth = LW / len; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -0.15); ctx.quadraticCurveTo(a * 0.02, -0.5, a * 0.05, -0.82);
+    ctx.globalAlpha = 0.4; ctx.stroke();
+    ctx.globalAlpha = 0.6; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = LW * 1.2 / len;
+    ctx.beginPath(); ctx.moveTo(-w * 0.42, -0.35); ctx.quadraticCurveTo(-w * 0.5, -0.5, -w * 0.32, -0.66); ctx.stroke();
+    ctx.restore();
+  }
+  // the long beak it all grows out of
+  ctx.beginPath();
+  ctx.moveTo(-0.3, 0.1);
+  ctx.bezierCurveTo(-0.3, -0.22, 0.3, -0.22, 0.72, -0.16);
+  ctx.quadraticCurveTo(1.2, -0.12, 1.55, -0.2);
+  ctx.quadraticCurveTo(1.05, 0.12, 0.45, 0.22);
+  ctx.quadraticCurveTo(-0.2, 0.36, -0.3, 0.1);
+  ctx.closePath();
+  ctx.fillStyle = gBeak; ctx.fill();
+  ctx.strokeStyle = '#4f6a22'; ctx.lineWidth = LW * 1.1; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-0.12, -0.03); ctx.quadraticCurveTo(0.4, -0.1, 0.95, -0.08);
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = LW * 1.3; ctx.stroke();
+  ctx.restore();
+}
+
+function headPassion(ctx: C, st: Style): void {
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // ten petals
+  ctx.save();
+  for (let i = 0; i < 10; i++) {
+    ctx.rotate(TAU / 10);
+    petalPath(ctx, i % 2 ? 1 : 0.95, 0.27, 0.25);
+    ctx.fillStyle = i % 2 ? gPg(ctx, st) : gDg(ctx, st); ctx.fill();
+    ctx.strokeStyle = st.stroke; ctx.lineWidth = LW; ctx.stroke();
+  }
+  ctx.restore();
+  // a crown of fine threads: purple at the root, white, then blue at the tips
+  const n = 40;
+  for (const [r0, r1, col, w] of [[0.2, 0.42, '#7a2f9e', 1.7], [0.4, 0.55, '#ffffff', 1.6], [0.53, 0.76, '#4f74ea', 1.6]] as const) {
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU, b = a + 0.05;
+      const k = i % 2 ? 1 : 0.94;
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(b) * r1 * k, Math.sin(b) * r1 * k);
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(LW * w, 0.035); ctx.stroke();
+  }
+  centreDisc(ctx, 0.24, '#f4ffc0', '#c8e07a', '#8ab04a', '#5a7a2a', 0);
+  // five green-gold anthers and three purple knobs on top
+  for (let i = 0; i < 5; i++) {
+    ctx.save();
+    ctx.rotate((i / 5) * TAU + 0.3);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -0.27); ctx.strokeStyle = '#5a7a2a'; ctx.lineWidth = LW * 1.7; ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-0.11, -0.34, 0.22, 0.1, 0.045); ctx.fillStyle = '#ffe27a'; ctx.fill();
+    ctx.strokeStyle = '#9a7a1a'; ctx.lineWidth = LW * 0.8; ctx.stroke();
+    ctx.restore();
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * TAU - Math.PI / 2, x = Math.cos(a) * 0.17, y = Math.sin(a) * 0.17;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(x, y); ctx.strokeStyle = '#6a2a86'; ctx.lineWidth = LW * 1.8; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 0.062, 0, TAU); ctx.fillStyle = '#a04ac8'; ctx.fill();
+    ctx.strokeStyle = '#5a1a78'; ctx.lineWidth = LW * 0.8; ctx.stroke();
+  }
+}
+
+/** One dancing fuchsia, hanging from (0, 0): about 1.9 long. */
+function fuchsiaFlower(ctx: C, lw: number): void {
+  const out = sty(FUCHSIA), inn = sty(FUCHSIA_IN);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // long stamens under the skirt, like a dancer's legs
+  for (const [x, y] of [[-0.16, 1.62], [0.02, 1.82], [0.18, 1.58]]) {
+    ctx.beginPath(); ctx.moveTo(x * 0.3, 0.9); ctx.quadraticCurveTo(x * 0.6, 1.3, x, y);
+    ctx.strokeStyle = '#ff7ab4'; ctx.lineWidth = lw * 1.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 0.065, 0, TAU); ctx.fillStyle = '#ffe27a'; ctx.fill();
+    ctx.strokeStyle = out.stroke; ctx.lineWidth = lw * 0.7; ctx.stroke();
+  }
+  // purple skirt
+  ctx.beginPath();
+  ctx.moveTo(-0.16, 0.5);
+  ctx.bezierCurveTo(-0.52, 0.66, -0.52, 1.0, -0.42, 1.2);
+  ctx.quadraticCurveTo(-0.28, 1.32, -0.14, 1.2);
+  ctx.quadraticCurveTo(0, 1.36, 0.14, 1.2);
+  ctx.quadraticCurveTo(0.28, 1.32, 0.42, 1.2);
+  ctx.bezierCurveTo(0.52, 1.0, 0.52, 0.66, 0.16, 0.5);
+  ctx.closePath();
+  ctx.fillStyle = gVg(ctx, inn); ctx.fill();
+  ctx.strokeStyle = inn.stroke; ctx.lineWidth = lw; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-0.06, 0.62); ctx.quadraticCurveTo(-0.18, 0.95, -0.14, 1.18); ctx.moveTo(0.06, 0.62); ctx.quadraticCurveTo(0.18, 0.95, 0.14, 1.18);
+  ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.ellipse(-0.3, 0.86, 0.045, 0.15, 0.1, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+  // pink wings flicked up and out
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(s * 0.06, 0.4);
+    ctx.bezierCurveTo(s * 0.36, 0.4, s * 0.62, 0.46, s * 0.78, 0.12);
+    ctx.bezierCurveTo(s * 0.78, 0.64, s * 0.4, 0.84, s * 0.02, 0.64);
+    ctx.closePath();
+    ctx.fillStyle = out.fill; ctx.fill(); ctx.strokeStyle = out.stroke; ctx.lineWidth = lw; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(s * 0.3, 0.55); ctx.quadraticCurveTo(s * 0.52, 0.56, s * 0.67, 0.4);
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = lw * 1.2; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(-0.13, 0.42); ctx.quadraticCurveTo(-0.2, 0.76, 0, 0.94); ctx.quadraticCurveTo(0.2, 0.76, 0.13, 0.42); ctx.closePath();
+  ctx.fillStyle = out.light; ctx.fill(); ctx.strokeStyle = out.stroke; ctx.lineWidth = lw; ctx.stroke();
+  // tube and green knob
+  ctx.beginPath(); ctx.moveTo(-0.08, 0.1); ctx.quadraticCurveTo(-0.17, 0.35, -0.16, 0.5); ctx.quadraticCurveTo(0, 0.58, 0.16, 0.5); ctx.quadraticCurveTo(0.17, 0.35, 0.08, 0.1); ctx.closePath();
+  ctx.fillStyle = out.fill; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0.06, 0.1, 0.12, 0, 0, TAU); ctx.fillStyle = LEAF.fill; ctx.fill(); ctx.strokeStyle = LEAF.stroke; ctx.lineWidth = lw * 0.9; ctx.stroke();
+}
+const FUCHSIAS = [[0.56, 0.24, 0.155], [0.79, 0.09, 0.165], [1, 0.12, 0.175]];
+function fuchsiaBells(ctx: C, H: number, g3: number): void {
+  for (let i = 0; i < FUCHSIAS.length; i++) {
+    const [t, drop, size] = FUCHSIAS[i];
+    const e = easeOutBack(clamp01(g3 * 1.7 - i * 0.3));
+    if (e <= 0.02) continue;
+    stemAt(t);
+    ctx.save();
+    ctx.translate(PX, PY);
+    ctx.rotate(Math.sin(CT * 1.6 + PH + i * 1.3) * 0.05);
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, drop * H * e);
+    ctx.strokeStyle = STEM.stroke; ctx.lineWidth = OW * 2; ctx.stroke();
+    ctx.strokeStyle = '#d86a8a'; ctx.lineWidth = OW; ctx.stroke();
+    ctx.translate(0, drop * H * e);
+    const k = size * H * e;
+    ctx.scale(k, k);
+    fuchsiaFlower(ctx, OW / k);
+    ctx.restore();
+  }
+}
+
+const FLOSS_BUMPS = [[-0.62, -0.5, 0.42], [0.62, -0.52, 0.42], [-0.72, -1.0, 0.44], [0.72, -1.02, 0.44], [-0.42, -1.45, 0.44], [0.44, -1.46, 0.42], [0, -1.7, 0.42], [0, -0.42, 0.46], [0, -1.05, 0.7]];
+let gFloss: CanvasGradient | null = null, gCone: CanvasGradient | null = null;
+function headFloss(ctx: C, st: Style): void {
+  if (!gFloss) {
+    let g = ctx.createLinearGradient(-1, -2, 1, 0);
+    g.addColorStop(0, '#d8c4ff'); g.addColorStop(0.35, '#ffc0e2'); g.addColorStop(0.65, '#ffa8d4'); g.addColorStop(1, '#a8e0ff');
+    gFloss = g;
+    g = ctx.createLinearGradient(-0.4, 0, 0.4, 0);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#fff6fa'); g.addColorStop(1, '#e8cfe0');
+    gCone = g;
+  }
+  const pulse = 0.5 + 0.5 * Math.sin(CT * 1.6 + PH);
+  ctx.save();
+  ctx.translate(0, -1.05); ctx.scale(1.75, 1.75);
+  ctx.globalAlpha = 0.35 + 0.25 * pulse;
+  ctx.fillStyle = gHalo(ctx, st); ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // paper cone
+  const cone = () => { ctx.beginPath(); ctx.moveTo(-0.46, -0.3); ctx.lineTo(0.46, -0.3); ctx.lineTo(0.09, 0.72); ctx.quadraticCurveTo(0, 0.78, -0.09, 0.72); ctx.closePath(); };
+  cone(); ctx.fillStyle = gCone!; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = '#8fd0ff'; ctx.lineWidth = 0.1;
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) { ctx.moveTo(-0.5, -0.16 + i * 0.26); ctx.lineTo(0.5, -0.36 + i * 0.26); }
+  ctx.stroke(); ctx.restore();
+  cone(); ctx.strokeStyle = '#8a6a9a'; ctx.lineWidth = LW; ctx.stroke();
+  // sugary cloud, breathing very slightly
+  const puffs = () => {
+    ctx.beginPath();
+    FLOSS_BUMPS.forEach(([x, y, r], i) => { const q = r * (1 + 0.025 * Math.sin(CT * 1.7 + i * 1.3 + PH)); oval(ctx, x, y, q, q, 0); });
+  };
+  puffs(); ctx.strokeStyle = st.stroke; ctx.lineWidth = LW * 2.2; ctx.stroke();
+  ctx.fillStyle = gFloss; ctx.fill();
+  // spun-sugar swirls
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.055;
+  ctx.beginPath();
+  for (const [x, y, r, a] of [[-0.6, -0.95, 0.3, 2.2], [0.55, -1.3, 0.28, 3.6], [0.1, -0.75, 0.34, 3.2], [-0.12, -1.5, 0.26, 3.9], [0.7, -0.62, 0.22, 3.4], [-0.55, -0.45, 0.22, 2.8]]) {
+    for (let k = 0; k <= 16; k++) {
+      const u = k / 16, aa = a + u * 4.6, rr = r * (1 - u * 0.72);
+      const px = x + Math.cos(aa) * rr, py = y + Math.sin(aa) * rr;
+      if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    }
+  }
+  ctx.stroke();
+  // sugar crystals twinkling
+  const dots = ['#ffffff', '#fff3a8', '#8fe0ff', '#ffffff', '#ffe0f4', '#fff3a8', '#ffffff'];
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4 + 0.4, d = 0.3 + ((i * 0.618) % 1) * 0.65;
+    const tw = Math.max(0, Math.sin(CT * 2.4 + i * 1.9 + PH));
+    ctx.globalAlpha = 0.45 + 0.55 * tw;
+    ctx.fillStyle = dots[i];
+    sparkle(ctx, Math.cos(a) * d, -1.05 + Math.sin(a) * d, 0.09 + 0.1 * tw); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** A cut-crystal petal: four flat faces, each catching the light differently. */
+function shard(ctx: C, len: number, w: number, cols: readonly string[], lw: number): void {
+  const y1 = -len * 0.62;
+  const faces: readonly (readonly number[])[] = [[0, 0, -w, y1, 0, -len * 0.5], [0, 0, w, y1, 0, -len * 0.5], [-w, y1, 0, -len, 0, -len * 0.5], [w, y1, 0, -len, 0, -len * 0.5]];
+  faces.forEach((f, i) => {
+    ctx.beginPath(); ctx.moveTo(f[0], f[1]); ctx.lineTo(f[2], f[3]); ctx.lineTo(f[4], f[5]); ctx.closePath();
+    ctx.fillStyle = cols[i]; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = lw * 0.6; ctx.stroke();
+  });
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-w, y1); ctx.lineTo(0, -len); ctx.lineTo(w, y1); ctx.closePath();
+}
+const SHARD_COLS = [
+  ['#7fc4f5', '#5a9ae0', '#d8f8ff', '#a8e4ff'],
+  ['#c49af5', '#9a70e0', '#f6e0ff', '#dcb8ff'],
+  ['#ff9ed4', '#e070b4', '#ffe6f6', '#ffc4e6'],
+] as const;
+function headCrystal(ctx: C, st: Style): void {
+  const pulse = 0.5 + 0.5 * Math.sin(CT * 1.5 + PH);
+  ctx.save();
+  ctx.scale(1.75, 1.75); ctx.globalAlpha = 0.45 + 0.35 * pulse;
+  ctx.fillStyle = gHalo(ctx, st); ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // three rings of shards, a glint running round them
+  for (let ring = 0; ring < 3; ring++) {
+    const n = [9, 7, 5][ring], len = [1.12, 0.82, 0.5][ring], w = [0.23, 0.2, 0.16][ring];
+    ctx.save();
+    ctx.rotate(ring * 0.28);
+    for (let i = 0; i < n; i++) {
+      ctx.rotate(TAU / n);
+      shard(ctx, len * (i % 2 && !ring ? 0.88 : 1), w, SHARD_COLS[(i + ring) % 3], LW);
+      ctx.strokeStyle = st.stroke; ctx.lineWidth = LW; ctx.stroke();
+      const g = Math.max(0, Math.sin(CT * 1.8 - (i / n) * TAU + ring * 1.1 + PH)) ** 6;
+      if (g > 0.03) { ctx.globalAlpha = g * 0.85; ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.globalAlpha = 1; }
+    }
+    ctx.restore();
+  }
+  // a round-cut gem at the heart
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.39; ctx.lineTo(Math.cos(a) * 0.23, Math.sin(a) * 0.23); }
+  ctx.closePath();
+  ctx.fillStyle = '#fff6c0'; ctx.fill(); ctx.strokeStyle = '#b8902a'; ctx.lineWidth = LW; ctx.stroke();
+  ctx.beginPath();
+  for (let i = 0; i < 8; i += 2) { const a = (i / 8) * TAU + 0.39; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 0.23, Math.sin(a) * 0.23); }
+  ctx.strokeStyle = 'rgba(200,150,40,0.6)'; ctx.lineWidth = LW * 0.6; ctx.stroke();
+  // rainbow glimmers thrown off by the facets
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.257 + PH + CT * 0.15, tw = Math.max(0, Math.sin(CT * 2.1 + i * 2.2 + PH));
+    if (tw < 0.05) continue;
+    ctx.globalAlpha = tw;
+    ctx.fillStyle = ['#ffffff', '#ffd0f0', '#fff3a8', '#c8f4ff', '#ffffff'][i];
+    sparkle(ctx, Math.cos(a) * 1.12, Math.sin(a) * 1.08, 0.1 + 0.16 * tw); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** A soap bubble with a rainbow rim. */
+function soapBubble(ctx: C, x: number, y: number, r: number): void {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = 'rgba(230,248,255,0.38)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(80,140,200,0.85)'; ctx.lineWidth = LW * 0.9; ctx.stroke();
+  ctx.lineWidth = r * 0.16;
+  ['rgba(255,150,205,0.7)', 'rgba(255,220,110,0.65)', 'rgba(130,230,190,0.7)', 'rgba(170,150,255,0.7)'].forEach((c, i) => {
+    ctx.beginPath(); ctx.arc(x, y, r * 0.85, i * 1.57 + 0.2, i * 1.57 + 1.6); ctx.strokeStyle = c; ctx.stroke();
+  });
+  ctx.beginPath(); ctx.ellipse(x - r * 0.36, y - r * 0.4, r * 0.2, r * 0.12, -0.7, 0, TAU);
+  ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+}
+function headBubble(ctx: C, st: Style): void {
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // back petals of the cup
+  for (const a of [-0.62, 0.62, -0.22, 0.22]) {
+    ctx.save(); ctx.rotate(a); petalPath(ctx, 1.12, 0.32, 0.35);
+    ctx.fillStyle = gDg(ctx, st); ctx.fill(); ctx.strokeStyle = st.stroke; ctx.lineWidth = LW; ctx.stroke(); ctx.restore();
+  }
+  // the bubble being blown now, swelling out of the cup, then the ones already floating off
+  const p0 = (CT * 0.42 + PH) % 1;
+  soapBubble(ctx, 0, -0.92 - p0 * 0.32, 0.12 + 0.36 * Math.min(1, p0 * 1.25));
+  for (let i = 0; i < 4; i++) {
+    const p = ((CT * 0.42 + PH) / 4 + i / 4) % 1;
+    if (p < 0.02) continue;
+    const x = Math.sin(p * 6 + i * 2.1 + PH) * (0.2 + 0.5 * p) + (i % 2 ? 0.35 : -0.35) * p * 1.4;
+    ctx.globalAlpha = p < 0.12 ? p / 0.12 : p > 0.85 ? (1 - p) / 0.15 : 1;
+    soapBubble(ctx, x, -1.2 - p * 0.62, 0.16 + 0.07 * ((i * 7) % 3));
+  }
+  ctx.globalAlpha = 1;
+  // front petals, their lips curling out
+  for (const a of [-0.95, 0.95, -0.44, 0.44, 0]) {
+    ctx.save(); ctx.rotate(a);
+    petalPath(ctx, a === 0 ? 0.86 : Math.abs(a) > 0.9 ? 0.98 : 0.95, 0.34, 0.3);
+    ctx.fillStyle = gPg(ctx, st); ctx.fill(); ctx.strokeStyle = st.stroke; ctx.lineWidth = LW; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -0.2); ctx.lineTo(0, -0.62); ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.ellipse(-0.12, -0.6, 0.035, 0.12, 0.12, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+    ctx.restore();
+  }
+  // foam and pearls along the lip
+  for (const [x, y, r] of [[-0.42, -0.74, 0.1], [0.4, -0.76, 0.09], [-0.12, -0.84, 0.08], [0.16, -0.82, 0.1], [-0.68, -0.52, 0.07], [0.68, -0.5, 0.08]]) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(90,150,200,0.7)'; ctx.lineWidth = LW * 0.7; ctx.stroke();
+  }
+}
+
+let gGalA: CanvasGradient | null = null, gGalB: CanvasGradient | null = null, gGalCore: CanvasGradient | null = null;
+/** Stars scattered on a petal: [x, y, size]. */
+const PETAL_STARS = [[-0.08, -0.42, 0.026], [0.09, -0.55, 0.034], [-0.1, -0.68, 0.036], [0.04, -0.78, 0.024], [0.13, -0.4, 0.02], [-0.02, -0.9, 0.022]];
+function headGalaxy(ctx: C): void {
+  if (!gGalA) {
+    let g = ctx.createLinearGradient(0, 0, 0, -1);
+    g.addColorStop(0, '#ff7ad0'); g.addColorStop(0.32, '#8a4ae0'); g.addColorStop(0.7, '#3a2a9a'); g.addColorStop(1, '#2a6ad8');
+    gGalA = g;
+    g = ctx.createLinearGradient(0, 0, 0, -1);
+    g.addColorStop(0, '#ffb86a'); g.addColorStop(0.35, '#f05ab0'); g.addColorStop(0.72, '#7a3ad0'); g.addColorStop(1, '#4a2ab0');
+    gGalB = g;
+    g = ctx.createRadialGradient(0, 0, 0, 0, 0, 0.5);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, '#fff0b0'); g.addColorStop(0.6, '#ff8ad0'); g.addColorStop(1, 'rgba(140,80,230,0)');
+    gGalCore = g;
+  }
+  const pulse = 0.5 + 0.5 * Math.sin(CT * 1.2 + PH);
+  // nebula glow
+  ctx.save();
+  ctx.scale(2.0, 2.0); ctx.globalAlpha = 0.5 + 0.3 * pulse;
+  ctx.fillStyle = gHalo(ctx, sty(GALAXY)); ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // the far half of a tilted orbit, with its planets when they're behind
+  const orbit = (front: boolean) => {
+    ctx.save();
+    ctx.rotate(-0.38);
+    ctx.beginPath(); ctx.ellipse(0, 0, 1.42, 0.46, 0, front ? 0 : Math.PI, front ? Math.PI : TAU);
+    ctx.strokeStyle = 'rgba(255,226,140,0.9)'; ctx.lineWidth = LW * 1.1; ctx.stroke();
+    for (const [k, r, col, edge] of [[0, 0.14, '#ffb45a', '#a8501a'], [2.3, 0.1, '#7fe8d8', '#2a8a80'], [4.2, 0.12, '#ff9ed0', '#b03a80']] as const) {
+      const a = CT * 0.7 + PH + k;
+      if (Math.sin(a) >= 0 !== front) continue;
+      const x = Math.cos(a) * 1.42, y = Math.sin(a) * 0.46;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = col; ctx.fill();
+      ctx.strokeStyle = edge; ctx.lineWidth = LW * 0.9; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.28, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
+      if (!k) { ctx.beginPath(); ctx.ellipse(x, y, r * 1.75, r * 0.45, -0.3, 0, TAU); ctx.strokeStyle = '#ffe9b0'; ctx.lineWidth = LW * 1.2; ctx.stroke(); }
+    }
+    ctx.restore();
+  };
+  orbit(false);
+  // night-sky petals, sprinkled with stars that twinkle in turn
+  for (let ring = 0; ring < 2; ring++) {
+    const n = ring ? 6 : 8, sc = ring ? 0.68 : 1.06;
+    ctx.save();
+    ctx.scale(sc, sc);
+    ctx.rotate(ring ? 0.26 : 0);
+    for (let i = 0; i < n; i++) {
+      ctx.rotate(TAU / n);
+      petalPath(ctx, 1, ring ? 0.33 : 0.29, 0.55);
+      ctx.fillStyle = ring ? gGalB! : gGalA; ctx.fill();
+      ctx.strokeStyle = '#1f1560'; ctx.lineWidth = LW / sc; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-0.13, -0.5); ctx.quadraticCurveTo(-0.17, -0.72, -0.05, -0.9);
+      ctx.strokeStyle = 'rgba(160,210,255,0.75)'; ctx.lineWidth = LW * 0.9 / sc; ctx.stroke();
+      for (let k = ring; k < PETAL_STARS.length; k += ring + 1) {
+        const [x, y, r] = PETAL_STARS[k];
+        ctx.globalAlpha = 0.45 + 0.55 * Math.max(0, Math.sin(CT * 2.3 + i * 1.7 + k * 2.1 + PH));
+        ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = k % 3 ? '#ffffff' : '#ffeaa0'; ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+  // a spiral galaxy turning at the heart
+  ctx.beginPath(); ctx.arc(0, 0, 0.42, 0, TAU);
+  ctx.fillStyle = '#2a1a70'; ctx.fill(); ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = LW * 1.2; ctx.stroke();
+  ctx.save();
+  ctx.rotate(CT * 0.6 + PH);
+  for (let arm = 0; arm < 3; arm++) {
+    ctx.rotate(TAU / 3);
+    for (const [col, w] of [['#ff8ad8', 0.1], ['#ffe6ff', 0.035]] as const) {
+      ctx.beginPath();
+      for (let k = 0; k <= 14; k++) {
+        const u = k / 14, a = u * 2.9, r = 0.05 + u * 0.32;
+        if (k) ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+    }
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(0, 0, 0.26 + 0.03 * pulse, 0, TAU); ctx.save(); ctx.clip(); ctx.scale(0.55, 0.55); ctx.fillStyle = gGalCore!; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+  ctx.fillStyle = '#ffffff'; sparkle(ctx, 0, 0, 0.15 + 0.06 * pulse); ctx.fill();
+  orbit(true);
+  // a shooting star every few seconds
+  const p = ((CT + PH) % 4.5) / 0.9;
+  if (p < 1) {
+    const x = -1.3 + p * 2.3, y = -1.35 + p * 0.55;
+    ctx.globalAlpha = Math.sin(p * Math.PI);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 0.5, y - 0.12);
+    ctx.strokeStyle = '#fff3a8'; ctx.lineWidth = 0.05; ctx.stroke();
+    ctx.fillStyle = '#ffffff'; sparkle(ctx, x, y, 0.2); ctx.fill();
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.3 + PH, tw = Math.max(0, Math.sin(CT * 1.9 + i * 1.8 + PH));
+    if (tw < 0.05) continue;
+    ctx.globalAlpha = tw; ctx.fillStyle = i % 2 ? '#ffe28a' : '#ffffff';
+    sparkle(ctx, Math.cos(a) * 1.32, Math.sin(a) * 1.18, 0.07 + 0.1 * tw); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 // ---------------------------------------------------------------- config
 interface KC { stem: number; r: number; spin: boolean }
 const CFG: Record<FlowerKind, KC> = {
@@ -2188,6 +2885,18 @@ const CFG: Record<FlowerKind, KC> = {
   fairyrose: { stem: 0.76, r: 0.24, spin: true },
   torchflower: { stem: 0.52, r: 0.235, spin: false },
   aurorabloom: { stem: 0.74, r: 0.28, spin: true },
+  primrose: { stem: 0.62, r: 0.25, spin: false },
+  daffodil: { stem: 0.72, r: 0.27, spin: false },
+  foxglove: { stem: 0.42, r: 0.2, spin: false },
+  hibiscus: { stem: 0.72, r: 0.27, spin: true },
+  cherryblossom: { stem: 0.42, r: 0.29, spin: false },
+  birdofparadise: { stem: 0.64, r: 0.24, spin: false },
+  passionflower: { stem: 0.72, r: 0.27, spin: true },
+  fuchsia: { stem: 1.0, r: 0.1, spin: false },
+  candyfloss: { stem: 0.5, r: 0.235, spin: false },
+  crystalbloom: { stem: 0.72, r: 0.25, spin: true },
+  bubblebell: { stem: 0.5, r: 0.27, spin: false },
+  galaxybloom: { stem: 0.72, r: 0.26, spin: true },
 };
 
 // leaf specs: [t along stem, side(-1/1), length (fraction of H), half-width, angle from stem, bend]
@@ -2229,12 +2938,26 @@ const LEAVES: Record<FlowerKind, readonly number[][]> = {
   fairyrose: [[0.18, -1, 0.2, 0.13, 1.05, 0.14], [0.38, 1, 0.19, 0.13, 0.9, 0.12], [0.55, -1, 0.14, 0.12, 0.8, 0.1]],
   torchflower: [[0.14, -1, 0.26, 0.13, 1.1, 0.14], [0.32, 1, 0.22, 0.12, 0.95, 0.12]],
   aurorabloom: [[0.14, -1, 0.26, 0.13, 1.1, 0.14], [0.32, 1, 0.22, 0.12, 0.95, 0.12]],
+  primrose: [[0.0, -1, 0.34, 0.2, 1.15, 0.1], [0.0, 1, 0.32, 0.2, 1.1, 0.1], [0.01, -1, 0.3, 0.19, 0.6, 0.08], [0.01, 1, 0.28, 0.19, 0.55, 0.08]],
+  daffodil: [[0.0, -1, 0.56, 0.075, 0.24, 0.05], [0.01, 1, 0.5, 0.075, 0.34, 0.05], [0.01, -1, 0.36, 0.085, 0.62, 0.05]],
+  foxglove: [[0.02, -1, 0.34, 0.17, 1.15, 0.12], [0.04, 1, 0.32, 0.17, 1.1, 0.12], [0.36, -1, 0.22, 0.16, 0.95, 0.1], [0.52, 1, 0.18, 0.16, 0.9, 0.1]],
+  hibiscus: [[0.14, -1, 0.26, 0.2, 1.1, 0.12], [0.32, 1, 0.24, 0.19, 1.0, 0.1], [0.5, -1, 0.17, 0.17, 0.9, 0.1]],
+  cherryblossom: [[0.45, -1, 0.15, 0.2, 0.9, 0.1]],
+  birdofparadise: [[0.0, -1, 0.5, 0.13, 0.42, 0.14], [0.01, 1, 0.44, 0.13, 0.56, 0.16]],
+  passionflower: [[0.14, -1, 0.24, 0.18, 1.1, 0.12], [0.34, 1, 0.22, 0.17, 1.0, 0.1], [0.54, -1, 0.16, 0.16, 0.9, 0.1]],
+  fuchsia: [[0.1, -1, 0.24, 0.17, 1.05, 0.12], [0.24, 1, 0.22, 0.17, 1.0, 0.1], [0.4, -1, 0.19, 0.16, 0.9, 0.1]],
+  candyfloss: [[0.16, -1, 0.24, 0.15, 1.1, 0.14], [0.4, 1, 0.2, 0.14, 0.95, 0.12]],
+  crystalbloom: [[0.14, -1, 0.26, 0.13, 1.1, 0.14], [0.32, 1, 0.22, 0.12, 0.95, 0.12]],
+  bubblebell: [[0.06, -1, 0.3, 0.16, 1.1, 0.14], [0.24, 1, 0.26, 0.15, 0.95, 0.12]],
+  galaxybloom: [[0.14, -1, 0.26, 0.13, 1.1, 0.14], [0.32, 1, 0.22, 0.12, 0.95, 0.12]],
 };
 /** Leaf colour per kind (default: LEAF green). */
 function leafStyle(kind: FlowerKind): Style | null {
   if (kind === 'snowdrop' || kind === 'cornflower') return sty(SAGE);
   if (kind === 'poinsettia') return sty(POINS_LEAF);
-  if (kind === 'aurorabloom') return sty(FROSTLEAF);
+  if (kind === 'aurorabloom' || kind === 'crystalbloom' || kind === 'bubblebell') return sty(FROSTLEAF);
+  if (kind === 'cherryblossom') return sty(CHERRY_LEAF);
+  if (kind === 'galaxybloom') return sty(GALAXY_LEAF);
   return null;
 }
 
@@ -2275,6 +2998,18 @@ function kindColor(kind: FlowerKind, seed: number): Col {
     case 'fairyrose': return FAIRY;
     case 'torchflower': return TORCH;
     case 'aurorabloom': return AURORA;
+    case 'primrose': return PRIM;
+    case 'daffodil': return DAFF;
+    case 'foxglove': return pick([FOX_PINK, FOX_PINK, FOX_LILAC], seed, 5);
+    case 'hibiscus': return pick([HIB_CORAL, HIB_PINK, HIB_SUN], seed, 5);
+    case 'cherryblossom': return CHERRY;
+    case 'birdofparadise': return PARADISE;
+    case 'passionflower': return PASSION;
+    case 'fuchsia': return FUCHSIA;
+    case 'candyfloss': return FLOSS;
+    case 'crystalbloom': return CRYSTAL;
+    case 'bubblebell': return BUBBLY;
+    case 'galaxybloom': return GALAXY;
     default: return PETALS.pink;
   }
 }
@@ -2335,6 +3070,10 @@ export function drawFlower(ctx: CanvasRenderingContext2D, o: FlowerOpts): void {
     SX[1] = -dir * 0.17 * H; SY[1] = -0.92 * H;
     SX[2] = dir * 0.2 * H; SY[2] = -1.04 * H;
     SX[3] = dir * 0.42 * H; SY[3] = -0.72 * H;
+  } else if (kind === 'fuchsia') {
+    SX[1] = -dir * 0.3 * H; SY[1] = -0.92 * H;
+    SX[2] = dir * 0.02 * H; SY[2] = -1.2 * H;
+    SX[3] = dir * 0.32 * H; SY[3] = -0.86 * H;
   } else if (kind === 'jadevine') {
     SX[1] = -dir * 0.06 * H; SY[1] = -0.85 * H;
     SX[2] = dir * 0.12 * H; SY[2] = -1.06 * H;
@@ -2365,16 +3104,17 @@ export function drawFlower(ctx: CanvasRenderingContext2D, o: FlowerOpts): void {
   if (Math.abs(tdx) + Math.abs(tdy) < 1e-6) tipA = 0;
 
   if (s > 0.01) {
+    const wood = kind === 'cherryblossom' ? BARK : null;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.bezierCurveTo(QX[1], QY[1], QX[2], QY[2], QX[3], QY[3]);
-    ctx.strokeStyle = STEM.stroke; ctx.lineWidth = sw + OW * 1.6; ctx.stroke();
-    ctx.strokeStyle = STEM.fill; ctx.lineWidth = sw; ctx.stroke();
+    ctx.strokeStyle = (wood ?? STEM).stroke; ctx.lineWidth = sw + OW * 1.6; ctx.stroke();
+    ctx.strokeStyle = (wood ?? STEM).fill; ctx.lineWidth = sw; ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-sw * 0.18, -sw * 0.2);
     ctx.bezierCurveTo(QX[1] - sw * 0.18, QY[1], QX[2] - sw * 0.18, QY[2], QX[3] - sw * 0.18, QY[3]);
-    ctx.globalAlpha = 0.5; ctx.strokeStyle = '#c4ee9f'; ctx.lineWidth = sw * 0.28; ctx.stroke();
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = wood ? '#d8ab88' : '#c4ee9f'; ctx.lineWidth = sw * 0.28; ctx.stroke();
     ctx.globalAlpha = 1;
   }
 
@@ -2467,6 +3207,8 @@ export function drawFlower(ctx: CanvasRenderingContext2D, o: FlowerOpts): void {
     if (g3 > 0) jadeCluster(ctx, H, g3, seed, dir);
   } else if (kind === 'lilyofthevalley') {
     if (g2 > 0) lilyBells(ctx, st, H, g2, g3, dir);
+  } else if (kind === 'fuchsia') {
+    if (g3 > 0) fuchsiaBells(ctx, H, g3);
   } else if (b > 0.02) {
     const R = cfg.r * H;
     ctx.save();
@@ -2509,6 +3251,17 @@ export function drawFlower(ctx: CanvasRenderingContext2D, o: FlowerOpts): void {
     else if (kind === 'fairyrose') headFairyRose(ctx, st);
     else if (kind === 'torchflower') headTorch(ctx, st, b);
     else if (kind === 'aurorabloom') headAurora(ctx, st);
+    else if (kind === 'primrose') headPrimrose(ctx, st);
+    else if (kind === 'daffodil') headDaffodil(ctx, st);
+    else if (kind === 'foxglove') headFoxglove(ctx, st);
+    else if (kind === 'hibiscus') headHibiscus(ctx, st);
+    else if (kind === 'cherryblossom') headCherry(ctx, st, seed);
+    else if (kind === 'birdofparadise') headParadise(ctx, st, seed);
+    else if (kind === 'passionflower') headPassion(ctx, st);
+    else if (kind === 'candyfloss') headFloss(ctx, st);
+    else if (kind === 'crystalbloom') headCrystal(ctx, st);
+    else if (kind === 'bubblebell') headBubble(ctx, st);
+    else if (kind === 'galaxybloom') headGalaxy(ctx);
     ctx.restore();
   }
   ctx.restore();

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { drawBee, drawPuff, puffBurstColors, PUFF_STYLES, type BeeMood } from '../../src/art/characters';
 import { HATS, EXTRAS } from '../../src/art/outfits';
+import { drawFriend, FRIENDS } from '../../src/art/friends';
 
 // A fake 2D context: every method is a no-op, gradients accept colour stops,
 // and every call is counted so we can check something was drawn.
@@ -38,10 +39,12 @@ describe('Bumble outfits', () => {
     expect(HATS).toEqual([
       'none', 'flowercrown', 'party', 'sunhat', 'graduation', 'tophat', 'wizard', 'crown',
       'bobble', 'cracker', 'elf', 'antlers', 'toadstool', 'pirate', 'astronaut',
+      'bunny', 'propeller', 'strawberry', 'frog', 'icecream', 'teapot', 'nest', 'unicorn',
     ]);
     expect(EXTRAS).toEqual([
       'none', 'bowtie', 'heartglasses', 'scarf', 'specs', 'cape', 'lei',
       'bells', 'moustache', 'goggles', 'medal', 'backpack', 'wand',
+      'lollipop', 'starshades', 'headphones', 'wateringcan', 'balloons', 'ukulele', 'butterflywings', 'rocketpack',
     ]);
   });
 
@@ -61,11 +64,23 @@ describe('Bumble outfits', () => {
   });
 });
 
+describe('little friends', () => {
+  it('draws every friend in every mood and facing, and nothing for no friend', () => {
+    for (const kind of FRIENDS) for (const mood of MOODS) for (const facing of [1, -1] as const) for (const t of [0, 1.3, 7.77]) {
+      const f = fakeCtx();
+      expect(() => drawFriend(f.ctx, { kind, x: 50, y: 50, size: 40, time: t, mood, facing, tilt: 0.1 })).not.toThrow();
+      if (kind === 'none') expect(f.calls()).toBe(0);
+      else expect(f.calls(), kind).toBeGreaterThan(20);
+    }
+  });
+});
+
 describe('puff styles', () => {
   it('lists the styles in order', () => {
     expect(PUFF_STYLES).toEqual([
       'dandelion', 'sparkle', 'bubble', 'balloon', 'cloud', 'rainbow',
       'snowflake', 'bauble', 'present', 'star', 'slime', 'ghost',
+      'egg', 'doughnut', 'lantern', 'jellyfish', 'hotair', 'moon', 'planet',
     ]);
   });
 
