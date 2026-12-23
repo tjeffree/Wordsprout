@@ -13,6 +13,7 @@ import { DEFAULT_SKILL } from './engine/adaptive';
 import { drawFlower, FLOWER_KINDS, FLOWER_NAMES, FLOWER_RARITY, TIER_NAMES, type FlowerKind } from './art/flowers';
 import { drawBee, drawPuff, type PuffStyle } from './art/characters';
 import type { HatId, ExtraId } from './art/outfits';
+import { drawFriend, type FriendId } from './art/friends';
 import { ITEMS, itemsFor, progressOf, isUnlocked, unlockedIds, howToUnlock, nextUnlock, key, type Item, type Slot } from './engine/unlocks';
 import { addRound, backfillStats, firstTimeWords, playTime } from './engine/stats';
 import { h, icon, fmtTime, timeAgo } from './ui/dom';
@@ -306,7 +307,7 @@ function show(el: HTMLElement, name: Screen, onKey: (e: KeyboardEvent) => void =
 
 /** Dress Bumble and the puffs in the current gardener's wardrobe choices. */
 function applyOutfit(p = store.current) {
-  renderer.outfit = { hat: p?.hat ?? 'none', extra: p?.extra ?? 'none', puff: p?.puff ?? 'dandelion' };
+  renderer.outfit = { hat: p?.hat ?? 'none', extra: p?.extra ?? 'none', puff: p?.puff ?? 'dandelion', friend: p?.friend ?? 'none' };
 }
 
 function startAttract() {
@@ -558,9 +559,16 @@ function puffThumb(style: PuffStyle, w: number, hgt: number): HTMLCanvasElement 
   return c;
 }
 
+function friendThumb(kind: FriendId, w: number, hgt: number): HTMLCanvasElement {
+  const { c, g } = thumbCanvas(w, hgt);
+  drawFriend(g, { kind, x: w / 2, y: hgt * 0.54, size: hgt * 0.66, time: 0.4 });
+  return c;
+}
+
 function itemThumb(i: Item, w: number, hgt: number): HTMLCanvasElement {
+  if (i.slot === 'friend' && i.id !== 'none') return friendThumb(i.id as FriendId, w, hgt);
   if (i.slot === 'puff') return puffThumb(i.id as PuffStyle, w, hgt);
-  return i.slot === 'hat' ? beeThumb(i.id as HatId, 'none', w, hgt) : beeThumb('none', i.id as ExtraId, w, hgt);
+  return i.slot === 'extra' ? beeThumb('none', i.id as ExtraId, w, hgt) : beeThumb(i.slot === 'hat' ? i.id as HatId : 'none', 'none', w, hgt);
 }
 
 /** Wardrobe items unlocked since the gardener last looked. */
@@ -573,10 +581,10 @@ function newItems(p: Profile): Item[] {
 // -------------------------------------------------------------- wardrobe --
 type WardrobeTab = Slot | 'flowers';
 const WARDROBE_TABS: { id: WardrobeTab; label: string }[] = [
-  { id: 'hat', label: '🎩 Hats' }, { id: 'extra', label: '🎀 Extras' }, { id: 'puff', label: '🌬️ Puffs' }, { id: 'flowers', label: '🌸 Flowers' },
+  { id: 'hat', label: '🎩 Hats' }, { id: 'extra', label: '🎀 Extras' }, { id: 'puff', label: '🌬️ Puffs' }, { id: 'friend', label: '🐞 Friends' }, { id: 'flowers', label: '🌸 Flowers' },
 ];
 
-/** Bumble's Wardrobe: dress Bumble, pick what carries the words, and see the flower collection. */
+/** Bumble's Wardrobe: dress Bumble, pick what carries the words and who flies along, and see the flower collection. */
 function showWardrobe(from: 'modes' | 'results' = 'modes') {
   if (from !== 'results') startAttract();
   const p = store.current;
@@ -586,7 +594,7 @@ function showWardrobe(from: 'modes' | 'results' = 'modes') {
   // They've seen them now: next time they're not new.
   p.seenItems = [...unlockedIds(pr)];
   store.updateProfile(p);
-  const chosen = (slot: Slot) => (slot === 'hat' ? p.hat ?? 'none' : slot === 'extra' ? p.extra ?? 'none' : p.puff ?? 'dandelion');
+  const chosen = (slot: Slot) => (slot === 'hat' ? p.hat ?? 'none' : slot === 'extra' ? p.extra ?? 'none' : slot === 'friend' ? p.friend ?? 'none' : p.puff ?? 'dandelion');
   let tab: WardrobeTab = WARDROBE_TABS.find((t) => t.id !== 'flowers' && ITEMS.some((i) => i.slot === t.id && fresh.has(key(i))))?.id ?? 'hat';
   let cheerUntil = 0;
 
@@ -618,7 +626,7 @@ function showWardrobe(from: 'modes' | 'results' = 'modes') {
       grid.append(h('button', {
         class: 'item', type: 'button', 'aria-pressed': String(chosen(slot) === i.id),
         onclick: () => {
-          if (slot === 'hat') p.hat = i.id as HatId; else if (slot === 'extra') p.extra = i.id as ExtraId; else p.puff = i.id as PuffStyle;
+          if (slot === 'hat') p.hat = i.id as HatId; else if (slot === 'extra') p.extra = i.id as ExtraId; else if (slot === 'friend') p.friend = i.id as FriendId; else p.puff = i.id as PuffStyle;
           store.updateProfile(p); applyOutfit(p); sound.uiClick();
           cheerUntil = performance.now() + 1200;
           paint();
@@ -644,7 +652,7 @@ function showWardrobe(from: 'modes' | 'results' = 'modes') {
     }
   });
 
-  // The preview: Bumble in the chosen outfit beside a puff carrying the gardener's name.
+  // The preview: Bumble in the chosen outfit, with any friend, beside a puff carrying the gardener's name.
   const g = stage.getContext('2d')!;
   const drawStage = (now: number) => {
     if (current !== el) return;
@@ -657,6 +665,7 @@ function showWardrobe(from: 'modes' | 'results' = 'modes') {
     const size = Math.min(hgt * 0.5, w * 0.2);
     const bx = w * 0.32 + Math.sin(t * 0.8) * w * 0.03, by = hgt * 0.56 + Math.sin(t * 1.6) * hgt * 0.04;
     drawBee(g, { x: bx, y: by, size, time: t, mood: now < cheerUntil ? 'cheer' : 'idle', facing: 1, tilt: Math.cos(t * 0.8) * 0.06, hat: p.hat ?? 'none', extra: p.extra ?? 'none' });
+    if (p.friend) drawFriend(g, { kind: p.friend, x: bx - size * 1.12 + Math.sin(t * 0.8 - 0.7) * w * 0.012, y: hgt * 0.66 + Math.sin(t * 1.6 - 0.9) * hgt * 0.05, size: size * 0.6, time: t, mood: now < cheerUntil ? 'cheer' : 'idle' });
     const r = Math.min(hgt * 0.2, 40), px = w * 0.68, py = hgt * 0.34;
     drawPuff(g, { x: px, y: py, radius: r, time: t, seed: 9, style: p.puff ?? 'dandelion' });
     stageTag(g, p.name, px, py + r * 1.02, Math.max(15, Math.min(24, hgt * 0.12)));

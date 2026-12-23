@@ -6,11 +6,14 @@ import { Scenery, type Tickleable } from '../art/scenery';
 import { drawBee, drawButterfly, drawPuff, drawSeed, drawSparkle, puffBurstColors, type BeeMood, type PuffStyle } from '../art/characters';
 import { drawFlower, flowerAnimated, flowerSizeScale, flowerSwayAngle, FLOWER_RARITY, type FlowerKind } from '../art/flowers';
 import type { HatId, ExtraId } from '../art/outfits';
+import { drawFriend, type FriendId } from '../art/friends';
 import { INK, PETALS, clamp01, easeOutBack, easeOutCubic, lerp } from '../art/palette';
 import type { Puff, Round, RoundEvent } from './round';
 
 const TYPED = '#2f9b78';
 const NEXT = '#e2557a';
+/** Extras that stick out behind Bumble, where a little friend would fly. */
+const BULKY: ReadonlySet<ExtraId> = new Set<ExtraId>(['cape', 'backpack', 'balloons', 'butterflywings', 'rocketpack']);
 const LABEL_FONT = "'Andika', 'Fredoka', system-ui, sans-serif";
 const UI_FONT = "'Fredoka', system-ui, sans-serif";
 
@@ -50,12 +53,14 @@ export class Renderer {
   private garden: Planted[] = [];
   private labelCache = new WeakMap<Puff, LabelLayout>();
   private bee = { x: 120, y: 160, vx: 0, vy: 0, mood: 'idle' as BeeMood, moodT: 0, facing: 1 as 1 | -1, loop: 0, follow: 0 };
+  /** Bumble's little friend, tagging along a moment behind. */
+  private friend = { x: 40, y: 200, vx: 0, vy: 0, facing: 1 as 1 | -1 };
   private butterflies: { x: number; y: number; seed: number; tx: number; ty: number; t: number }[] = [];
   private rainbow = 0;
   private time = 0;
   reducedMotion = false;
   /** Bumble's Wardrobe: what Bumble wears and what carries the words. */
-  outfit: { hat: HatId; extra: ExtraId; puff: PuffStyle } = { hat: 'none', extra: 'none', puff: 'dandelion' };
+  outfit: { hat: HatId; extra: ExtraId; puff: PuffStyle; friend: FriendId } = { hat: 'none', extra: 'none', puff: 'dandelion', friend: 'none' };
   /** Called when a seed lands and sprouts (for sound). */
   onSprout: (() => void) | null = null;
   private pendingResize = true;
@@ -865,7 +870,31 @@ export class Renderer {
     else if (Math.abs(b.vx) > 25) b.facing = b.vx > 0 ? 1 : -1;
     b.moodT -= dt;
     if (b.moodT <= 0) b.mood = round && round.stats.combo >= 10 ? 'happy' : 'idle';
+    if (this.outfit.friend !== 'none') this.drawFriend(dt, size, tgt && tgt.state === 'fly' ? this.puffPos(tgt, this.time).x : null);
     drawBee(this.ctx, { x: b.x, y: b.y, size, time: this.time, mood: b.mood, facing: b.facing, tilt: clamp(b.vx / 900, -0.35, 0.35), hat: this.outfit.hat, extra: this.outfit.extra });
+  }
+
+  /** The friend trails behind Bumble, on the side away from the word being typed so it never covers it. */
+  private drawFriend(dt: number, beeSize: number, wordX: number | null) {
+    const b = this.bee, f = this.friend;
+    const size = beeSize * 0.62;
+    const side = wordX === null ? -b.facing : b.x < wordX ? -1 : 1;
+    // Something big on Bumble's back needs more room.
+    const gap = BULKY.has(this.outfit.extra) ? 1.5 : 1.12;
+    let tx = b.x + side * beeSize * gap;
+    let ty = b.y + beeSize * 0.3 + Math.sin(this.time * 1.7) * size * 0.14;
+    // No room beside Bumble at the edge of the sky: tuck in underneath instead.
+    if (tx < size * 0.7 || tx > this.L.w - size * 0.7) {
+      tx = clamp(tx, size * 0.7, this.L.w - size * 0.7);
+      ty = b.y + beeSize * 0.95;
+    }
+    const k = 14, d = 2 * Math.sqrt(k) * 0.85;
+    f.vx += ((tx - f.x) * k - f.vx * d) * dt;
+    f.vy += ((ty - f.y) * k - f.vy * d) * dt;
+    f.x += f.vx * dt; f.y += f.vy * dt;
+    if (Math.abs(f.vx) > 30) f.facing = f.vx > 0 ? 1 : -1;
+    else if (Math.abs(b.x - f.x) > beeSize * 0.4) f.facing = b.x > f.x ? 1 : -1;
+    drawFriend(this.ctx, { kind: this.outfit.friend, x: f.x, y: f.y, size, time: this.time, mood: b.mood, facing: f.facing, tilt: clamp(f.vx / 900, -0.3, 0.3) });
   }
 
   /** Bee position (for DOM speech bubbles). */

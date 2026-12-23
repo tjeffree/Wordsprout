@@ -6,6 +6,7 @@ import { DEFAULT_SKILL, cpsGuessForLevel, type SkillState } from '../engine/adap
 import type { FlowerKind } from '../art/flowers';
 import type { HatId, ExtraId } from '../art/outfits';
 import type { PuffStyle } from '../art/characters';
+import type { FriendId } from '../art/friends';
 import { MODES, type ModeId } from '../game/round';
 import { emptyStats, backfillStats, type Stats } from '../engine/stats';
 
@@ -31,10 +32,11 @@ export interface Profile {
   noCaps?: boolean;
   /** Slow & Steady: one word at a time that waits in the middle. */
   steady?: boolean;
-  /** Bumble's Wardrobe: what Bumble wears and what carries the words. */
+  /** Bumble's Wardrobe: what Bumble wears, what carries the words and who flies along. */
   hat?: HatId;
   extra?: ExtraId;
   puff?: PuffStyle;
+  friend?: FriendId;
   /** Wardrobe items (slot:id) already seen, so new unlocks can say "New!". */
   seenItems?: string[];
   /** Progress towards unlocks (see engine/unlocks.ts). */
